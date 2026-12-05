@@ -39,11 +39,12 @@ export function dayState(date: string, p: { selected: string; today: string; mar
     "data-selected": date === p.selected || undefined,
     "data-today": date === p.today || undefined,
     "data-active": p.marks.activeDates.has(date) || undefined,
+    "data-own": p.marks.ownDates.has(date) || undefined,
     "data-disabled": !p.viewable || undefined,
   };
 }
 
-/** Pending badge and ⚠ (corners), then the busy count and the own-booking ring. */
+/** Pending badge and ⚠ (corners), then the busy count. Own bookings: `data-own` on the cell. */
 export function DayCellMarks({ date, marks }: { date: string; marks: DayMarks }) {
   const busy = marks.busy.get(date);
   const pending = marks.pendingCounts.get(date) ?? 0;
@@ -65,7 +66,6 @@ export function DayCellMarks({ date, marks }: { date: string; marks: DayMarks })
             {busyLabel(busy)}
           </span>
         )}
-        {marks.ownDates.has(date) && <span className="wb-day-ring" />}
       </span>
     </>
   );

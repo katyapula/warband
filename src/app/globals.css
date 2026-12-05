@@ -233,17 +233,35 @@ a.wb-strip-today:focus-visible {
   text-transform: uppercase;
   font-size: 10px;
 }
-.wb-day-ring {
-  width: 6px;
-  height: 6px;
-  box-sizing: border-box;
-  border-radius: 50%;
+/* Own booking (members): green tint and border, plus a folded corner so it
+   doesn't rely on colour alone. */
+.wb-day[data-own] {
+  overflow: hidden;
+  border-color: var(--wb-moss);
+  box-shadow: inset 0 0 0 1px var(--wb-moss);
+  background: color-mix(in srgb, var(--wb-moss) 16%, var(--wb-surface));
 }
-.wb-day-ring {
-  border: 1.5px solid currentColor;
+.wb-day[data-own]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  background: var(--wb-moss);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
-.wb-day[data-active]:not([data-selected]) .wb-day-ring {
+.wb-day[data-own][data-today]:not([data-selected]) {
   border-color: var(--wb-accent);
+  box-shadow: inset 0 0 0 2px var(--wb-moss);
+}
+.wb-day[data-own][data-selected] {
+  border-color: var(--wb-moss);
+  box-shadow: inset 0 0 0 2px var(--wb-moss), 0 2px 6px color-mix(in srgb, var(--wb-primary) 30%, transparent);
+  background: var(--wb-primary);
+}
+.wb-day[data-own][data-selected]::after {
+  background: var(--wb-on-primary);
 }
 .wb-day-badge {
   position: absolute;

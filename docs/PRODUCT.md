@@ -61,7 +61,8 @@ details.
     apart without relying on colour. Inactive days are muted, no count.
   - Past days (admins): the count includes every booking that wasn't
     cancelled, so admins see how busy the day was.
-  - Members also see a mark on days with their own booking. Admins also
+  - Members' own-booking days are highlighted: green tint and border
+    plus a folded corner (a shape, not colour alone). Admins also
     see a pending-count badge and ⚠ on inactive days that still have
     bookings.
 - Without `date`, members and visitors land on the first active day from
