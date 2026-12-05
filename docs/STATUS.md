@@ -40,8 +40,7 @@ _Last updated: 2026-12-05_
   Expired = Протерміновано, polite «ви»). Not yet checked by signing in
   as a member or admin in a browser. The app icon and social card PNG still
   show the English tagline.
-- **Speed** (2026-12-05): on `perf-loading-caching` (from
-  `slice-11-month-calendar`): loading skeleton, day view in two
+- **Speed** (2026-12-05): merged to `main` (#18): loading skeleton, day view in two
   query rounds, tagged caches for settings/club days/tables (see
   `ARCHITECTURE.md` → "Caching"). Visitor home 0.40 s → 0.15 s against a
   local production build. Not yet checked signed in as admin (admin
