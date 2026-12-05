@@ -6,15 +6,15 @@ export const TABLE_DESCRIPTION_MAX = 200;
 /** What an admin submits when creating or editing a table. */
 export const tableInputSchema = z.object({
   name: z
-    .string({ error: "Name is required." })
+    .string({ error: "Вкажіть назву." })
     .trim()
-    .min(1, { error: "Name is required." })
-    .max(TABLE_NAME_MAX, { error: `Name must be at most ${TABLE_NAME_MAX} characters.` }),
+    .min(1, { error: "Вкажіть назву." })
+    .max(TABLE_NAME_MAX, { error: `Назва: щонайбільше ${TABLE_NAME_MAX} символів.` }),
   description: z
     .string()
     .trim()
     .max(TABLE_DESCRIPTION_MAX, {
-      error: `Description must be at most ${TABLE_DESCRIPTION_MAX} characters.`,
+      error: `Опис: щонайбільше ${TABLE_DESCRIPTION_MAX} символів.`,
     })
     .nullish()
     .transform((v) => v || null),

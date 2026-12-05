@@ -1,12 +1,13 @@
 "use client";
 
 import { App, ConfigProvider, Layout } from "antd";
+import ukUA from "antd/locale/uk_UA";
 import type { ReactNode } from "react";
 import { appTheme, brand } from "./theme";
 
 export function AppShell({ header, children }: { header: ReactNode; children: ReactNode }) {
   return (
-    <ConfigProvider theme={appTheme}>
+    <ConfigProvider theme={appTheme} locale={ukUA}>
       <App>
         <Layout style={{ minHeight: "100vh" }}>
           <Layout.Header

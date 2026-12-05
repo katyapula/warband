@@ -11,25 +11,25 @@ const optionalText = (max: number, what: string) =>
   z
     .string()
     .trim()
-    .max(max, `${what} must be at most ${max} characters.`)
+    .max(max, `${what}: щонайбільше ${max} символів.`)
     .nullish()
     .transform((v) => v || null);
 
 const walkInName = z
   .string()
   .trim()
-  .min(1, "Enter the walk-in's name.")
-  .max(WALK_IN_NAME_MAX, `Name must be at most ${WALK_IN_NAME_MAX} characters.`);
-const walkInContact = optionalText(WALK_IN_CONTACT_MAX, "Contact");
+  .min(1, "Введіть ім’я гостя.")
+  .max(WALK_IN_NAME_MAX, `Ім’я: щонайбільше ${WALK_IN_NAME_MAX} символів.`);
+const walkInContact = optionalText(WALK_IN_CONTACT_MAX, "Контакт");
 
-export const adminCommentSchema = optionalText(ADMIN_COMMENT_MAX, "Admin comment");
+export const adminCommentSchema = optionalText(ADMIN_COMMENT_MAX, "Коментар адміністратора");
 
 const slot = {
-  tableId: z.string().min(1, "Pick a table."),
+  tableId: z.string().min(1, "Оберіть стіл."),
   date: z.string(),
   startTime: z.string(),
   endTime: z.string(),
-  note: optionalText(BOOKING_NOTE_MAX, "Note"),
+  note: optionalText(BOOKING_NOTE_MAX, "Нотатка"),
   adminComment: adminCommentSchema,
 };
 

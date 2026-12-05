@@ -1,4 +1,5 @@
 import { busyLabel, type BusyMark } from "@/entities/booking/busy";
+import { count } from "@/shared/lib/plural";
 import { formatDate } from "@/shared/lib/time";
 
 /** What the month calendar and the day strip mark on each date. */
@@ -22,12 +23,12 @@ export function dayLabel(date: string, marks: DayMarks, today: string): string {
   const pending = marks.pendingCounts.get(date) ?? 0;
   return [
     formatDate(date, { weekday: "long", day: "numeric", month: "long" }),
-    date === today && "today",
-    marks.activeDates.has(date) && "open for booking",
-    busy && (busy.full ? "fully booked" : `${busy.taken} of ${busy.total} tables booked`),
-    marks.ownDates.has(date) && "you have a booking",
-    pending > 0 && `${pending} pending`,
-    marks.warnDates.has(date) && "inactive with bookings",
+    date === today && "сьогодні",
+    marks.activeDates.has(date) && "відкрито для бронювання",
+    busy && (busy.full ? "усі столи заброньовано" : `заброньовано ${busy.taken} з ${count(busy.total, ["столу", "столів", "столів"])}`),
+    marks.ownDates.has(date) && "у вас є бронювання",
+    pending > 0 && `${count(pending, ["бронювання очікує", "бронювання очікують", "бронювань очікують"])}`,
+    marks.warnDates.has(date) && "неактивний день із бронюваннями",
   ]
     .filter(Boolean)
     .join(", ");

@@ -443,6 +443,6 @@ export async function listHoursConflicts(p: {
     id: b.id,
     tableName: b.table.name,
     time: timeRangeInZone(b.startsAt, b.endsAt, p.timeZone),
-    booker: b.user?.username ?? b.walkInName ?? "Walk-in",
+    booker: b.user?.username ?? b.walkInName ?? "Гість",
   }));
 }

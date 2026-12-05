@@ -1,6 +1,7 @@
 // Booking checks (docs/DOMAIN.md → "Booking checks"). Pure: the caller loads
 // the table, the date's ClubDay and the table's bookings around that date,
 // then persists inside a transaction that locks the table row.
+import { count } from "@/shared/lib/plural";
 import { addDays, dateInZone, isIsoDate, localTimeToUtc, toMinutes } from "@/shared/lib/time";
 import { isBlocking, type TimedBooking } from "./status";
 
@@ -125,24 +126,24 @@ function check(req: BookingRequest, ctx: RuleContext, ignoreId: string | null): 
 export function bookingErrorMessage(error: BookingError, config: BookingConfig): string {
   switch (error) {
     case "BAD_INPUT":
-      return "Pick a date, a start and an end time.";
+      return "Оберіть дату, час початку й завершення.";
     case "TABLE_INACTIVE":
-      return "This table isn't available for booking.";
+      return "Цей стіл недоступний для бронювання.";
     case "IN_PAST":
-      return "The start time has already passed.";
+      return "Час початку вже минув.";
     case "OUTSIDE_WINDOW":
-      return `Bookings can be made from today up to ${config.bookingWindowDays} days ahead.`;
+      return `Бронювати можна від сьогодні й до ${count(config.bookingWindowDays, ["дня", "днів", "днів"])} наперед.`;
     case "DAY_INACTIVE":
-      return "The club isn't open for booking on this day.";
+      return "Цього дня клуб не приймає бронювань.";
     case "OUTSIDE_HOURS":
-      return "The booking must fit within the day's working hours.";
+      return "Бронювання має вкладатися в робочі години дня.";
     case "OFF_STEP":
-      return `Start and end must be on a ${config.slotStepMinutes}-minute step.`;
+      return `Початок і завершення мають бути кратні ${config.slotStepMinutes} хв.`;
     case "END_BEFORE_START":
-      return "The end must be after the start.";
+      return "Завершення має бути пізніше за початок.";
     case "TOO_SHORT":
-      return `Book at least ${config.minBookingMinutes} minutes.`;
+      return `Бронюйте щонайменше на ${config.minBookingMinutes} хв.`;
     case "OVERLAP":
-      return "This table is already booked for part of that time.";
+      return "Цей стіл уже заброньовано на частину цього часу.";
   }
 }

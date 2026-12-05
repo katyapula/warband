@@ -70,7 +70,7 @@ export function MembersManager({ members }: { members: MemberListRow[] }) {
         if (!applyFieldErrors(form, result.fieldErrors)) message.error(result.error);
         return;
       }
-      message.success(`${values.username} saved.`);
+      message.success(`${values.username}: збережено.`);
       setEditing(null);
       router.refresh();
     });
@@ -82,7 +82,7 @@ export function MembersManager({ members }: { members: MemberListRow[] }) {
     const result = await setMemberRoleAction(m.id, to);
     setChangingId(null);
     if (!result.ok) return message.error(result.error);
-    message.success(to === "ADMIN" ? `${m.username} is now an admin.` : `${m.username} is now a member.`);
+    message.success(to === "ADMIN" ? `${m.username} тепер адміністратор.` : `${m.username} тепер учасник.`);
     router.refresh();
   }
 
@@ -90,11 +90,11 @@ export function MembersManager({ members }: { members: MemberListRow[] }) {
     <>
       <Space style={{ width: "100%", justifyContent: "space-between", marginBottom: 16 }} wrap>
         <Typography.Title level={2} style={{ margin: 0 }}>
-          Members
+          Учасники
         </Typography.Title>
         <Input.Search
-          placeholder="Search name, email, phone, Telegram"
-          aria-label="Search members"
+          placeholder="Пошук: ім’я, пошта, телефон, Telegram"
+          aria-label="Пошук учасників"
           allowClear
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -107,38 +107,38 @@ export function MembersManager({ members }: { members: MemberListRow[] }) {
         dataSource={visible}
         pagination={false}
         scroll={{ x: true }}
-        locale={{ emptyText: query ? "No members match your search." : "No members yet." }}
+        locale={{ emptyText: query ? "Немає учасників за цим запитом." : "Учасників ще немає." }}
         columns={[
           {
-            title: "Username",
+            title: "Ім’я користувача",
             dataIndex: "username",
             render: (username: string, m) => (
               <Space size={4}>
                 {username}
-                {m.isYou && <Tag>You</Tag>}
+                {m.isYou && <Tag>Ви</Tag>}
               </Space>
             ),
           },
-          { title: "Full name", dataIndex: "fullName", render: (v: string | null) => v ?? dash },
-          { title: "Email", dataIndex: "email" },
-          { title: "Phone", dataIndex: "phone", render: (v: string | null) => v ?? dash },
+          { title: "Повне ім’я", dataIndex: "fullName", render: (v: string | null) => v ?? dash },
+          { title: "Ел. пошта", dataIndex: "email" },
+          { title: "Телефон", dataIndex: "phone", render: (v: string | null) => v ?? dash },
           {
             title: "Telegram",
             dataIndex: "telegram",
             render: (v: string | null) => (v ? `@${v}` : dash),
           },
           {
-            title: "Role",
+            title: "Роль",
             dataIndex: "role",
             render: (role: MemberListRow["role"]) =>
-              role === "ADMIN" ? <BrandTag tone="accent">Admin</BrandTag> : <Tag>Member</Tag>,
+              role === "ADMIN" ? <BrandTag tone="accent">Адміністратор</BrandTag> : <Tag>Учасник</Tag>,
           },
           {
             title: "",
             key: "actions",
             align: "right",
             render: (_, m) => {
-              const roleLabel = m.role === "ADMIN" ? "Remove admin" : "Make admin";
+              const roleLabel = m.role === "ADMIN" ? "Зняти адміністратора" : "Зробити адміністратором";
               const roleButton = (
                 <Button
                   size="small"
@@ -152,7 +152,7 @@ export function MembersManager({ members }: { members: MemberListRow[] }) {
               return (
                 <Space>
                   <Button size="small" onClick={() => setEditing(m)}>
-                    Edit
+                    Редагувати
                   </Button>
                   {m.roleLock ? (
                     <Tooltip title={m.roleLock}>
@@ -165,13 +165,13 @@ export function MembersManager({ members }: { members: MemberListRow[] }) {
                     <Popconfirm
                       title={
                         m.role === "ADMIN"
-                          ? `Remove admin from ${m.username}?`
-                          : `Make ${m.username} an admin?`
+                          ? `Зняти права адміністратора з ${m.username}?`
+                          : `Зробити ${m.username} адміністратором?`
                       }
                       description={
                         m.role === "ADMIN"
-                          ? "They'll lose access to admin pages."
-                          : "They'll be able to manage bookings, members, tables and settings."
+                          ? "Втратить доступ до сторінок адміністрування."
+                          : "Зможе керувати бронюваннями, учасниками, столами й налаштуваннями."
                       }
                       okText={roleLabel}
                       onConfirm={() => changeRole(m)}
@@ -187,9 +187,9 @@ export function MembersManager({ members }: { members: MemberListRow[] }) {
       />
 
       <Modal
-        title={editing ? `Edit ${editing.username}` : ""}
+        title={editing ? `Редагувати: ${editing.username}` : ""}
         open={editing !== null}
-        okText="Save"
+        okText="Зберегти"
         confirmLoading={saving}
         onOk={submit}
         onCancel={() => setEditing(null)}
@@ -212,24 +212,24 @@ export function MembersManager({ members }: { members: MemberListRow[] }) {
           >
             <Form.Item
               name="username"
-              label="Username"
-              rules={[{ required: true, whitespace: true, message: "Username is required." }]}
+              label="Ім’я користувача"
+              rules={[{ required: true, whitespace: true, message: "Вкажіть ім’я користувача." }]}
             >
               <Input maxLength={USERNAME_MAX} />
             </Form.Item>
-            <Form.Item label="Email" extra="Their Google sign-in. It can't be changed.">
+            <Form.Item label="Ел. пошта" extra="Адреса для входу через Google; її не можна змінити.">
               <Input value={editing.email} disabled />
             </Form.Item>
-            <Form.Item name="fullName" label="Full name">
+            <Form.Item name="fullName" label="Повне ім’я">
               <Input maxLength={FULL_NAME_MAX} />
             </Form.Item>
-            <Form.Item name="phone" label="Phone">
+            <Form.Item name="phone" label="Телефон">
               <Input maxLength={PHONE_MAX} inputMode="tel" />
             </Form.Item>
             <Form.Item name="telegram" label="Telegram">
-              <Input addonBefore="@" maxLength={33} />
+              <Input prefix="@" maxLength={33} />
             </Form.Item>
-            <Form.Item name="adminNotes" label="Admin notes" extra="Only admins see these.">
+            <Form.Item name="adminNotes" label="Нотатки адміністратора" extra="Бачать лише адміністратори.">
               <Input.TextArea maxLength={ADMIN_NOTES_MAX} showCount autoSize={{ minRows: 3 }} />
             </Form.Item>
           </Form>

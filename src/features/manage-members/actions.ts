@@ -16,7 +16,7 @@ export type MemberActionResult =
   | { ok: true }
   | { ok: false; error: string; fieldErrors?: Partial<Record<keyof AdminProfile, string>> };
 
-const NOT_FOUND = "This member no longer exists. Reload the page.";
+const NOT_FOUND = "Цього учасника вже не існує. Оновіть сторінку.";
 
 async function guard(): Promise<Member | { ok: false; error: string }> {
   try {
@@ -38,10 +38,10 @@ export async function updateMemberAction(id: string, raw: unknown): Promise<Memb
 
   const parsed = parseAdminProfile(raw);
   if (!parsed.ok)
-    return { ok: false, error: "Check the highlighted fields.", fieldErrors: parsed.fieldErrors };
+    return { ok: false, error: "Перевірте виділені поля.", fieldErrors: parsed.fieldErrors };
 
   if (await isUsernameTaken(parsed.data.username, id)) {
-    const error = "This username is taken.";
+    const error = "Це ім’я користувача вже зайняте.";
     return { ok: false, error, fieldErrors: { username: error } };
   }
 
@@ -53,7 +53,7 @@ export async function updateMemberAction(id: string, raw: unknown): Promise<Memb
 export async function setMemberRoleAction(id: string, role: Role): Promise<MemberActionResult> {
   const admin = await guard();
   if ("ok" in admin) return admin;
-  if (role !== "ADMIN" && role !== "MEMBER") return { ok: false, error: "Unknown role." };
+  if (role !== "ADMIN" && role !== "MEMBER") return { ok: false, error: "Невідома роль." };
 
   const target = await findMemberIdentity(id);
   if (!target) return { ok: false, error: NOT_FOUND };

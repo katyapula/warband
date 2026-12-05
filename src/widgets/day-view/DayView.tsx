@@ -224,15 +224,15 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
           <div>
             <h2 id="day-title" style={{ margin: 0, fontSize: 20 }}>
               {dateLabel}
-              {date === today && " · Today"}
+              {date === today && " · Сьогодні"}
             </h2>
             {isActive && day && (
               <p style={muted}>
-                Open {day.openTime}–{day.closeTime}
+                Відкрито {day.openTime}–{day.closeTime}
               </p>
             )}
-            {isAdmin && !isActive && <p style={muted}>Inactive day: not open for booking.</p>}
-            {isAdmin && isPast && <p style={muted}>Past day: read-only.</p>}
+            {isAdmin && !isActive && <p style={muted}>Неактивний день: бронювання закрите.</p>}
+            {isAdmin && isPast && <p style={muted}>Минулий день: лише перегляд.</p>}
           </div>
 
           {isAdmin && canChangeDay(date, today, bookingWindowDays) && (
@@ -248,24 +248,24 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
 
           {!isActive && !isAdmin &&
             (upcomingActive.length === 0 ? (
-              <EmptyState title="No days open for booking yet">Check back soon.</EmptyState>
+              <EmptyState title="Поки немає днів, відкритих для бронювання">Зазирніть трохи згодом.</EmptyState>
             ) : (
               <EmptyState
-                title={`Sorry, ${info.name} is chilling today`}
+                title={`На жаль, сьогодні ${info.name} відпочиває`}
                 action={
                   nextOpen
-                    ? { href: `/?date=${nextOpen}`, label: `Next open day: ${formatDate(nextOpen, { weekday: "short", day: "numeric", month: "short" })}` }
+                    ? { href: `/?date=${nextOpen}`, label: `Найближчий робочий день: ${formatDate(nextOpen, { weekday: "short", day: "numeric", month: "short" })}` }
                     : undefined
                 }
               >
-                See you next time.
+                До зустрічі!
               </EmptyState>
             ))}
           {!isActive && tables.length > 0 && (
             <p role="note" style={warning}>
               {isAdmin
-                ? "⚠ This day isn't active but still has bookings. Move them (Edit), cancel them, or leave an admin comment."
-                : "⚠ Your booking below is on a day the club closed after you booked. An admin will sort it out; you can also cancel it."}
+                ? "⚠ Цей день неактивний, але має бронювання. Перенесіть їх (Редагувати), скасуйте або залиште коментар адміністратора."
+                : "⚠ Клуб закрив цей день уже після того, як ви забронювали. Адміністратор із цим розбереться; ви також можете скасувати бронювання."}
             </p>
           )}
           {(isActive || tables.length > 0) && (

@@ -4,7 +4,7 @@ import { Flex, Select } from "antd";
 import { timeChoices, type WorkingHours } from "../model";
 
 const toOptions = (times: string[]) =>
-  times.map((t) => ({ value: t, label: t === "24:00" ? "24:00 (midnight)" : t }));
+  times.map((t) => ({ value: t, label: t === "24:00" ? "24:00 (опівночі)" : t }));
 
 /** Opening and closing time selects on the slot step; closing may be midnight. */
 export function HoursPicker({
@@ -18,12 +18,12 @@ export function HoursPicker({
   onChange: (hours: WorkingHours) => void;
   slotStepMinutes: number;
   invalid?: boolean;
-  /** Prefix for the selects' accessible names, e.g. "Default" → "Default opening time". */
+  /** Prefix for the selects' accessible names, e.g. "Типовий" → "Типовий час відкриття". */
   labelPrefix?: string;
 }) {
   const choices = timeChoices(slotStepMinutes);
-  const openLabel = labelPrefix ? `${labelPrefix} opening time` : "Opening time";
-  const closeLabel = labelPrefix ? `${labelPrefix} closing time` : "Closing time";
+  const openLabel = labelPrefix ? `${labelPrefix} час відкриття` : "Час відкриття";
+  const closeLabel = labelPrefix ? `${labelPrefix} час закриття` : "Час закриття";
   const status = invalid ? "error" : undefined;
   return (
     <Flex gap={12} align="center" wrap>

@@ -11,6 +11,7 @@ import {
 import { listHoursConflicts, type HoursConflict } from "@/entities/booking/repository";
 import { getConfig } from "@/shared/config";
 import { AuthError, requireAdmin } from "@/shared/lib/auth/session";
+import { count } from "@/shared/lib/plural";
 import { dateInZone } from "@/shared/lib/time";
 
 export type ClubDayResult = { ok: true } | { ok: false; error: string };
@@ -28,7 +29,7 @@ async function guard(date: unknown): Promise<{ ok: true; date: string } | { ok: 
   if (typeof date !== "string" || !canChangeDay(date, today, bookingWindowDays)) {
     return {
       ok: false,
-      error: `Only days from today to ${bookingWindowDays} days ahead can be changed.`,
+      error: `Змінювати можна лише дні від сьогодні до ${count(bookingWindowDays, ["дня", "днів", "днів"])} наперед.`,
     };
   }
   return { ok: true, date };
@@ -81,7 +82,7 @@ export async function updateDayHoursAction(input: DayInput): Promise<ClubDayResu
   if (!h.ok) return h;
 
   if (!(await updateClubDayHours(day.date, h.data)))
-    return { ok: false, error: "This day isn't active any more. Reload the page." };
+    return { ok: false, error: "Цей день уже неактивний. Оновіть сторінку." };
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -92,7 +93,7 @@ export async function deactivateDayAction(input: { date?: unknown }): Promise<Cl
   if (!day.ok) return day;
 
   if (!(await deactivateClubDay(day.date)))
-    return { ok: false, error: "This day is already inactive. Reload the page." };
+    return { ok: false, error: "Цей день уже неактивний. Оновіть сторінку." };
   revalidatePath("/", "layout");
   return { ok: true };
 }

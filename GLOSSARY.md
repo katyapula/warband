@@ -115,3 +115,32 @@ _Avoid_: Date picker, calendar bar
 **Busy count**:
 The mark on an active day: active tables with at least one booking out of active tables ("5/9"), or **Full** when all have one. Counts pending and approved bookings; on past days, every booking that wasn't cancelled.
 _Avoid_: Occupancy, load
+
+## Ukrainian UI terms
+
+The app's UI is Ukrainian; code and docs stay English. Use these words on screen.
+
+| Term | On screen |
+| --- | --- |
+| Visitor | відвідувач |
+| Member | учасник (page: Учасники) |
+| Admin | адміністратор |
+| Username | ім’я користувача |
+| Club | клуб |
+| Active day / Inactive day | активний день / неактивний день |
+| Working hours | робочі години |
+| Table / Inactive table | стіл / неактивний стіл |
+| Booking | бронювання |
+| Walk-in / Walk-in booking | гість / бронювання для гостя |
+| Whole day | Увесь день |
+| Booking window | вікно бронювання |
+| Pending / Approved / Cancelled / Expired / Completed | Очікує / Підтверджено / Скасовано / Протерміновано / Завершено |
+| Blocking booking | (not shown on screen) |
+| Admin comment | коментар адміністратора |
+| Needs attention | Потребує уваги |
+| Month calendar / Day strip | календар / стрічка днів |
+| Busy count, **Full** | 5/9, **Зайнято** |
+
+"Гість" is the on-screen word for a walk-in even though English avoids
+"Guest": in Ukrainian it is the natural word and doesn't clash with
+відвідувач (Visitor).

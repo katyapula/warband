@@ -26,13 +26,13 @@ export function DayStrip({
   const month = formatDate(selected, { month: "long", year: "numeric" });
 
   return (
-    <nav aria-label="Days" className="wb-strip">
+    <nav aria-label="Стрічка днів" className="wb-strip">
       <div className="wb-strip-top">
         <TodayLink selected={selected} today={today} />
         <span className="wb-strip-month">{month}</span>
       </div>
       <div className="wb-strip-row">
-        <Arrow target={prev} label="Previous week" glyph="‹" />
+        <Arrow target={prev} label="Попередній тиждень" glyph="‹" />
         <ol className="wb-strip-days">
           {week.map((date) => {
             const viewable = isViewable(date);
@@ -66,21 +66,21 @@ export function DayStrip({
             );
           })}
         </ol>
-        <Arrow target={next} label="Next week" glyph="›" />
+        <Arrow target={next} label="Наступний тиждень" glyph="›" />
       </div>
     </nav>
   );
 }
 
-/** "Today" pill; inert when today is already selected. */
+/** "Сьогодні" pill; inert when today is already selected. */
 export function TodayLink({ selected, today }: { selected: string; today: string }) {
   return selected === today ? (
     <span aria-disabled className="wb-strip-today" data-disabled>
-      Today
+      Сьогодні
     </span>
   ) : (
     <Link href={dayHref(today)} className="wb-strip-today">
-      Today
+      Сьогодні
     </Link>
   );
 }

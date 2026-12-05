@@ -32,6 +32,14 @@ _Last updated: 2026-12-05_
   (tables × dates, whole-day names); the admin asked for a month view.
   Design agreed in `PRODUCT.md` → "Day view (Home)" and `PLAN.md` →
   "After v1".
+- **Ukrainian UI** (2026-12-05): all on-screen text is now Ukrainian,
+  on `slice-11-month-calendar`. No i18n library: text is in
+  place. Dates via `formatDate` (uk-UA), plurals via
+  `shared/lib/plural`, antd `uk_UA` locale, `<html lang="uk">`. Terms in
+  `GLOSSARY.md` → "Ukrainian UI terms" (walk-in = Гість, Full = Зайнято,
+  Expired = Протерміновано, polite «ви»). Not yet checked by signing in
+  as a member or admin in a browser. The app icon and social card PNG still
+  show the English tagline.
 - **Releasing a schema change:** Vercel doesn't run migrations. Run
   `prisma migrate deploy` against the production database before (or
   right as) the code that needs it reaches `main`.

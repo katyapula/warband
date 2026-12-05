@@ -22,18 +22,18 @@ const optionalText = (max: number, label: string) =>
   z
     .string()
     .trim()
-    .max(max, { error: `${label} must be at most ${max} characters.` })
+    .max(max, { error: `${label}: щонайбільше ${max} символів.` })
     .nullish()
     .transform((v) => v ?? "");
 
 export const clubInfoSchema = z.object({
   name: z
-    .string({ error: "Name is required." })
+    .string({ error: "Вкажіть назву." })
     .trim()
-    .min(1, { error: "Name is required." })
-    .max(CLUB_NAME_MAX, { error: `Name must be at most ${CLUB_NAME_MAX} characters.` }),
-  location: optionalText(CLUB_LOCATION_MAX, "Location"),
-  description: optionalText(CLUB_DESCRIPTION_MAX, "Description"),
+    .min(1, { error: "Вкажіть назву." })
+    .max(CLUB_NAME_MAX, { error: `Назва: щонайбільше ${CLUB_NAME_MAX} символів.` }),
+  location: optionalText(CLUB_LOCATION_MAX, "Адреса"),
+  description: optionalText(CLUB_DESCRIPTION_MAX, "Опис"),
 });
 
 export type ClubInfo = z.infer<typeof clubInfoSchema>;
@@ -82,16 +82,16 @@ export function validateWorkingHours(
   const close = parsed.success && parsed.data.closeTime ? toMinutes(parsed.data.closeTime) : null;
 
   if (open === null || close === null || open === 24 * 60) {
-    return { ok: false, error: "Pick an opening and a closing time." };
+    return { ok: false, error: "Оберіть час відкриття й закриття." };
   }
   if (open % rules.slotStepMinutes || close % rules.slotStepMinutes) {
-    return { ok: false, error: `Times must be on a ${rules.slotStepMinutes}-minute step.` };
+    return { ok: false, error: `Час має бути кратний ${rules.slotStepMinutes} хв.` };
   }
   if (close <= open) {
-    return { ok: false, error: "Closing must be after opening (midnight at the latest)." };
+    return { ok: false, error: "Закриття має бути пізніше за відкриття (не пізніше опівночі)." };
   }
   if (close - open < rules.minBookingMinutes) {
-    return { ok: false, error: `Open for at least ${rules.minBookingMinutes} minutes.` };
+    return { ok: false, error: `Клуб має працювати щонайменше ${rules.minBookingMinutes} хв.` };
   }
   return { ok: true, data: { openTime: fromMinutes(open), closeTime: fromMinutes(close) } };
 }

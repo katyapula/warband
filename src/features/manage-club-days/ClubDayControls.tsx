@@ -46,7 +46,7 @@ export function ClubDayControls({
       const check = await hoursConflictsAction({ date, ...draft });
       if (!check.ok) return setError(check.error);
       if (check.conflicts.length) return setConflicts(check.conflicts);
-      run(() => updateDayHoursAction({ date, ...draft }), "Hours saved.");
+      run(() => updateDayHoursAction({ date, ...draft }), "Години збережено.");
     });
   }
 
@@ -89,9 +89,9 @@ export function ClubDayControls({
           <Button
             type="primary"
             loading={pending}
-            onClick={() => run(() => activateDayAction({ date, ...draft }), "Day activated.")}
+            onClick={() => run(() => activateDayAction({ date, ...draft }), "День активовано.")}
           >
-            Activate
+            Активувати
           </Button>
         </Flex>
         {errorLine}
@@ -109,7 +109,7 @@ export function ClubDayControls({
             loading={pending}
             onClick={saveHours}
           >
-            Save hours
+            Зберегти
           </Button>
           <Button
             disabled={pending}
@@ -119,23 +119,23 @@ export function ClubDayControls({
               setError(null);
             }}
           >
-            Cancel
+            Скасувати
           </Button>
         </Flex>
         {errorLine}
         <Modal
           open={conflicts !== null}
-          title="Some bookings fall outside the new hours"
-          okText="Save hours anyway"
+          title="Деякі бронювання виходять за нові години"
+          okText="Усе одно зберегти"
           onOk={() => {
             setConflicts(null);
-            run(() => updateDayHoursAction({ date, ...draft }), "Hours saved.");
+            run(() => updateDayHoursAction({ date, ...draft }), "Години збережено.");
           }}
           onCancel={() => setConflicts(null)}
         >
           <Typography.Paragraph>
-            New hours {draft.openTime}–{draft.closeTime}. These bookings stay as they are; edit or cancel them
-            afterwards if needed:
+            Нові години: {draft.openTime}–{draft.closeTime}. Ці бронювання залишаться як є; за потреби
+            відредагуйте або скасуйте їх потім:
           </Typography.Paragraph>
           <ul style={{ margin: 0, paddingLeft: 20 }}>
             {conflicts?.map((c) => (
@@ -152,16 +152,16 @@ export function ClubDayControls({
   return (
     <Flex vertical gap={8}>
       <Flex gap={8} wrap>
-        <Button onClick={() => setEditing(true)}>Edit hours</Button>
+        <Button onClick={() => setEditing(true)}>Змінити години</Button>
         <Popconfirm
-          title="Deactivate this day?"
-          description="Members can no longer book it. Existing bookings stay as they are."
-          okText="Deactivate"
+          title="Деактивувати цей день?"
+          description="Учасники більше не зможуть його бронювати. Наявні бронювання залишаться як є."
+          okText="Деактивувати"
           okButtonProps={{ danger: true }}
-          onConfirm={() => run(() => deactivateDayAction({ date }), "Day deactivated.")}
+          onConfirm={() => run(() => deactivateDayAction({ date }), "День деактивовано.")}
         >
           <Button danger loading={pending}>
-            Deactivate
+            Деактивувати
           </Button>
         </Popconfirm>
       </Flex>

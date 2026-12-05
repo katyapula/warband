@@ -54,21 +54,21 @@ export function AdminBookingActions({
           size="small"
           type="primary"
           loading={approving}
-          aria-label={`Approve ${who}`}
+          aria-label={`Підтвердити: ${who}`}
           onClick={() =>
             startApprove(async () => {
               const r = await approveBookingAction({ id: booking.id });
               if (!r.ok) message.error(r.error);
-              else await after(r, "Booking approved.");
+              else await after(r, "Бронювання підтверджено.");
             })
           }
         >
-          Approve
+          Підтвердити
         </Button>
       )}
       {booking.canEdit && (
-        <Button size="small" aria-label={`Edit ${who}`} onClick={onEdit}>
-          Edit
+        <Button size="small" aria-label={`Редагувати: ${who}`} onClick={onEdit}>
+          Редагувати
         </Button>
       )}
       {booking.canCancel && (
@@ -76,50 +76,51 @@ export function AdminBookingActions({
           size="small"
           danger
           type="text"
-          aria-label={`Cancel ${who}`}
+          aria-label={`Скасувати: ${who}`}
           onClick={() => setPrompt("cancel")}
         >
-          Cancel
+          Скасувати
         </Button>
       )}
       {!booking.canEdit && (
         <Button
           size="small"
           type="text"
-          aria-label={`Admin comment on ${who}`}
+          aria-label={`Коментар адміністратора: ${who}`}
           onClick={() => setPrompt("comment")}
         >
-          {booking.adminComment ? "Edit comment" : "Comment"}
+          {booking.adminComment ? "Змінити коментар" : "Коментар"}
         </Button>
       )}
 
       {prompt === "cancel" && (
         <CommentPrompt
-          title="Cancel this booking?"
-          description={`${who}. The table becomes free for others.`}
-          okText="Cancel booking"
+          title="Скасувати це бронювання?"
+          description={`${who}. Стіл стане вільним для інших.`}
+          okText="Скасувати бронювання"
+          cancelText="Ні"
           danger
           initialComment={booking.adminComment}
           onClose={() => setPrompt(null)}
           onSubmit={async (adminComment) =>
             after(
               await cancelBookingAction({ id: booking.id, adminComment }),
-              "Booking cancelled.",
+              "Бронювання скасовано.",
             )
           }
         />
       )}
       {prompt === "comment" && (
         <CommentPrompt
-          title="Admin comment"
+          title="Коментар адміністратора"
           description={who}
-          okText="Save"
+          okText="Зберегти"
           initialComment={booking.adminComment}
           onClose={() => setPrompt(null)}
           onSubmit={async (adminComment) =>
             after(
               await setAdminCommentAction({ id: booking.id, adminComment }),
-              "Comment saved.",
+              "Коментар збережено.",
             )
           }
         />

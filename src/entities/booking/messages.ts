@@ -6,11 +6,11 @@ export type WriteErrorCode = BookingError | "NOT_FOUND" | "NOT_ALLOWED" | "MEMBE
 export function writeErrorMessage(error: WriteErrorCode, config: BookingConfig): string {
   switch (error) {
     case "NOT_FOUND":
-      return "This booking no longer exists. Reload the page.";
+      return "Цього бронювання вже немає. Оновіть сторінку.";
     case "NOT_ALLOWED":
-      return "This booking can't be changed that way any more. Reload the page.";
+      return "Це бронювання вже не можна так змінити. Оновіть сторінку.";
     case "MEMBER_NOT_FOUND":
-      return "That member no longer exists.";
+      return "Цього учасника вже немає.";
     default:
       return bookingErrorMessage(error, config);
   }

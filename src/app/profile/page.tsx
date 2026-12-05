@@ -3,7 +3,7 @@ import { getOwnProfile } from "@/entities/user/repository";
 import { ProfileForm } from "@/features/edit-profile/ProfileForm";
 import { requireMemberPage } from "@/shared/lib/auth/session";
 
-export const metadata = { title: "Profile · Warband" };
+export const metadata = { title: "Профіль · Warband" };
 
 export default async function ProfilePage() {
   const member = await requireMemberPage("/profile");

@@ -26,7 +26,7 @@ function comment(raw: unknown): { ok: true; value: string | null | undefined } |
 export async function approveBookingAction(input: { id?: unknown }): Promise<ReviewResult> {
   const admin = await guard();
   if ("ok" in admin) return admin;
-  if (typeof input?.id !== "string") return { ok: false, error: "Booking not found." };
+  if (typeof input?.id !== "string") return { ok: false, error: "Бронювання не знайдено." };
 
   const result = await approveBooking({ id: input.id, actor: { id: admin.id, isAdmin: true }, now: new Date() });
   if (!result.ok)
@@ -34,8 +34,8 @@ export async function approveBookingAction(input: { id?: unknown }): Promise<Rev
       ok: false,
       error:
         result.errors[0] === "NOT_FOUND"
-          ? "Booking not found."
-          : "This booking isn't pending any more (it may have expired). Reload the page.",
+          ? "Бронювання не знайдено."
+          : "Це бронювання вже не очікує підтвердження (можливо, його протерміновано). Оновіть сторінку.",
     };
   revalidatePath("/", "layout");
   return { ok: true };
@@ -45,10 +45,10 @@ export async function approveBookingAction(input: { id?: unknown }): Promise<Rev
 export async function setAdminCommentAction(input: { id?: unknown; adminComment?: unknown }): Promise<ReviewResult> {
   const admin = await guard();
   if ("ok" in admin) return admin;
-  if (typeof input?.id !== "string") return { ok: false, error: "Booking not found." };
+  if (typeof input?.id !== "string") return { ok: false, error: "Бронювання не знайдено." };
   const c = comment(input.adminComment ?? null);
   if (!c.ok) return c;
-  if (!(await setAdminComment(input.id, c.value ?? null))) return { ok: false, error: "Booking not found." };
+  if (!(await setAdminComment(input.id, c.value ?? null))) return { ok: false, error: "Бронювання не знайдено." };
   revalidatePath("/", "layout");
   return { ok: true };
 }

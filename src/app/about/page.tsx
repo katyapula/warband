@@ -2,7 +2,7 @@ import { getClubSettings } from "@/entities/club/repository";
 import { BrandHero } from "@/shared/ui/BrandHero";
 import { brand } from "@/shared/ui/theme";
 
-export const metadata = { title: "About · Warband" };
+export const metadata = { title: "Про клуб · Warband" };
 
 const mapsUrl = (place: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
 
@@ -32,7 +32,7 @@ export default async function AboutPage() {
           // Plain text; keep the admin's line breaks.
           <p style={{ margin: 0, whiteSpace: "pre-line" }}>{info.description}</p>
         ) : (
-          <p style={{ margin: 0, color: brand.muted }}>No description yet.</p>
+          <p style={{ margin: 0, color: brand.muted }}>Опису ще немає.</p>
         )}
       </section>
     </main>

@@ -45,7 +45,7 @@ export function busyByDate(p: {
   return marks;
 }
 
-/** "5/9", or "Full" when every active table is taken. */
+/** "5/9", or "Зайнято" (full) when every active table is taken. */
 export function busyLabel(mark: BusyMark): string {
-  return mark.full ? "Full" : `${mark.taken}/${mark.total}`;
+  return mark.full ? "Зайнято" : `${mark.taken}/${mark.total}`;
 }

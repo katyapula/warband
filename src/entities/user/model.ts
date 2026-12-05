@@ -22,27 +22,27 @@ const optional = (inner: z.ZodString) =>
     .pipe(inner.nullable());
 
 const usernameSchema = z
-  .string({ error: "Username is required." })
+  .string({ error: "Вкажіть ім’я користувача." })
   .transform(collapse)
   .pipe(
     z
       .string()
-      .min(1, { error: "Username is required." })
-      .min(USERNAME_MIN, { error: `Username must be ${USERNAME_MIN}–${USERNAME_MAX} characters.` })
-      .max(USERNAME_MAX, { error: `Username must be ${USERNAME_MIN}–${USERNAME_MAX} characters.` })
-      .regex(USERNAME_CHARS, { error: "Use letters, digits, spaces and _ . - only." }),
+      .min(1, { error: "Вкажіть ім’я користувача." })
+      .min(USERNAME_MIN, { error: `Ім’я користувача: від ${USERNAME_MIN} до ${USERNAME_MAX} символів.` })
+      .max(USERNAME_MAX, { error: `Ім’я користувача: від ${USERNAME_MIN} до ${USERNAME_MAX} символів.` })
+      .regex(USERNAME_CHARS, { error: "Лише літери, цифри, пробіли та _ . -" }),
   );
 
 export const profileSchema = z.object({
   username: usernameSchema,
   fullName: optional(
-    z.string().max(FULL_NAME_MAX, { error: `Full name must be at most ${FULL_NAME_MAX} characters.` }),
+    z.string().max(FULL_NAME_MAX, { error: `Повне ім’я: щонайбільше ${FULL_NAME_MAX} символів.` }),
   ),
   phone: optional(
     z
       .string()
-      .max(PHONE_MAX, { error: `Phone must be at most ${PHONE_MAX} characters.` })
-      .regex(PHONE, { error: "Use digits, spaces and + - ( ) only." }),
+      .max(PHONE_MAX, { error: `Телефон: щонайбільше ${PHONE_MAX} символів.` })
+      .regex(PHONE, { error: "Лише цифри, пробіли та + - ( )" }),
   ),
   telegram: z
     .string()
@@ -51,7 +51,7 @@ export const profileSchema = z.object({
     .pipe(
       z
         .string()
-        .regex(TELEGRAM, { error: "Telegram usernames are 5–32 letters, digits or _." })
+        .regex(TELEGRAM, { error: "Ім’я в Telegram: 5–32 латинські літери, цифри або _." })
         .nullable(),
     ),
 });
@@ -59,7 +59,7 @@ export const profileSchema = z.object({
 export const adminProfileSchema = profileSchema.extend({
   adminNotes: optional(
     z.string().max(ADMIN_NOTES_MAX, {
-      error: `Admin notes must be at most ${ADMIN_NOTES_MAX} characters.`,
+      error: `Нотатки адміністратора: щонайбільше ${ADMIN_NOTES_MAX} символів.`,
     }),
   ),
 });

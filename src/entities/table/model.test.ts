@@ -28,7 +28,7 @@ describe("parseTableInput", () => {
     for (const raw of [{}, { name: "" }, { name: "   " }]) {
       const result = parseTableInput(raw);
       expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.fieldErrors.name).toBe("Name is required.");
+      if (!result.ok) expect(result.fieldErrors.name).toBe("Вкажіть назву.");
     }
   });
 
@@ -39,8 +39,8 @@ describe("parseTableInput", () => {
     });
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.fieldErrors.name).toMatch(/at most/);
-      expect(result.fieldErrors.description).toMatch(/at most/);
+      expect(result.fieldErrors.name).toMatch(/щонайбільше/);
+      expect(result.fieldErrors.description).toMatch(/щонайбільше/);
     }
   });
 

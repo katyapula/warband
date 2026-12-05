@@ -20,7 +20,7 @@ export function DayPicker({ strip, calendar }: { strip: ReactNode; calendar: Rea
         aria-controls="month-calendar"
         onClick={() => setOpen((o) => !o)}
       >
-        {open ? "Week" : "Month"}
+        {open ? "Тиждень" : "Місяць"}
       </button>
       <div id="month-calendar" className="wb-picker-month">
         {calendar}

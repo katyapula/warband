@@ -4,7 +4,7 @@ import { BrandHero } from "@/shared/ui/BrandHero";
 import { brand } from "@/shared/ui/theme";
 import { SignInButton } from "./SignInButton";
 
-export const metadata = { title: "Sign in · Warband" };
+export const metadata = { title: "Вхід · Warband" };
 
 export default async function SignInPage({
   searchParams,
@@ -35,12 +35,12 @@ export default async function SignInPage({
     >
       <BrandHero as="p" />
       <div>
-        <h1 style={{ margin: 0, fontSize: 22 }}>Sign in</h1>
-        <p style={{ margin: "4px 0 0", color: brand.muted }}>Sign in to book a table.</p>
+        <h1 style={{ margin: 0, fontSize: 22 }}>Вхід</h1>
+        <p style={{ margin: "4px 0 0", color: brand.muted }}>Увійдіть, щоб забронювати стіл.</p>
       </div>
       {error && (
         <p role="alert" style={{ margin: 0, color: brand.accent }}>
-          Sign-in failed. Please try again.
+          Не вдалося увійти. Спробуйте ще раз.
         </p>
       )}
       <SignInButton callbackUrl={target} />

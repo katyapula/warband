@@ -23,9 +23,9 @@ export function roleChangeError(
   to: Role,
   adminEmails: readonly string[],
 ): string | null {
-  if (actor.id === target.id) return "You can't change your own role.";
+  if (actor.id === target.id) return "Не можна змінити власну роль.";
   if (to !== "ADMIN" && isForcedAdmin(target.email, adminEmails))
-    return "This admin is set in ADMIN_EMAILS and can't be demoted.";
+    return "Цього адміністратора задано в ADMIN_EMAILS, його не можна понизити.";
   return null;
 }
 

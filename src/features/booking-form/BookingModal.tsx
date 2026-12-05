@@ -8,7 +8,7 @@ import { BOOKING_NOTE_MAX } from "@/entities/booking/rules";
 import { fromMinutes, toMinutes } from "@/shared/lib/time";
 import { createBookingAction } from "./actions";
 
-const label = (t: string) => (t === "24:00" ? "24:00 (midnight)" : t);
+const label = (t: string) => (t === "24:00" ? "24:00 (опівночі)" : t);
 const options = (times: string[]) => times.map((t) => ({ value: t, label: label(t) }));
 
 /**
@@ -67,7 +67,7 @@ export function BookingModal({
         setErrors(result.errors);
         return;
       }
-      message.success("Booked. An admin will review it.");
+      message.success("Заброньовано. Адміністратор розгляне бронювання.");
       onClose();
       router.refresh();
     });
@@ -77,8 +77,8 @@ export function BookingModal({
     <Modal
       open={open}
       onCancel={onClose}
-      title={`Book ${table.name}`}
-      okText="Book"
+      title={`Забронювати: ${table.name}`}
+      okText="Забронювати"
       onOk={submit}
       okButtonProps={{ loading: pending, disabled: !startTime || !endTime }}
       cancelButtonProps={{ disabled: pending }}
@@ -86,13 +86,13 @@ export function BookingModal({
     >
       <Flex vertical gap={12}>
         <Typography.Text type="secondary">
-          {dateLabel} · open {hours.openTime}–{hours.closeTime}
+          {dateLabel} · відкрито {hours.openTime}–{hours.closeTime}
         </Typography.Text>
         <Form layout="vertical" component="div">
-          <Form.Item label="Time" style={{ marginBottom: 12 }}>
+          <Form.Item label="Час" style={{ marginBottom: 12 }}>
             <Flex gap={12} align="center" wrap>
               <Select
-                aria-label="Start time"
+                aria-label="Час початку"
                 style={{ width: 110 }}
                 value={startTime}
                 options={options(starts)}
@@ -100,7 +100,7 @@ export function BookingModal({
               />
               <span aria-hidden>–</span>
               <Select
-                aria-label="End time"
+                aria-label="Час завершення"
                 style={{ width: 160 }}
                 value={endTime}
                 options={options(ends)}
@@ -111,18 +111,18 @@ export function BookingModal({
               />
               <Button
                 disabled={!wholeDayFree}
-                title={wholeDayFree ? undefined : "Part of the day is already booked or has passed."}
+                title={wholeDayFree ? undefined : "Частину дня вже заброньовано або вона минула."}
                 onClick={() => {
                   setStartTime(hours.openTime);
                   setEndTime(hours.closeTime);
                   setErrors([]);
                 }}
               >
-                Whole day
+                Увесь день
               </Button>
             </Flex>
           </Form.Item>
-          <Form.Item label="Note" htmlFor="booking-note" extra="Optional: game system, number of players…" style={{ marginBottom: 0 }}>
+          <Form.Item label="Нотатка" htmlFor="booking-note" extra="Необов’язково: гра, кількість гравців…" style={{ marginBottom: 0 }}>
             <Input.TextArea
               id="booking-note"
               value={note}
@@ -132,7 +132,7 @@ export function BookingModal({
             />
           </Form.Item>
         </Form>
-        <Typography.Text type="secondary">Your booking stays pending until an admin approves it.</Typography.Text>
+        <Typography.Text type="secondary">Бронювання очікуватиме, доки адміністратор його не підтвердить.</Typography.Text>
         {errors.length > 0 && (
           <Alert type="error" role="alert" message={errors.length === 1 ? errors[0] : <ul style={{ margin: 0, paddingLeft: 16 }}>{errors.map((e) => <li key={e}>{e}</li>)}</ul>} />
         )}

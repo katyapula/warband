@@ -4,7 +4,7 @@ import { DefaultHoursForm } from "@/features/manage-club-settings/DefaultHoursFo
 import { getConfig } from "@/shared/config";
 import { requireAdminPage } from "@/shared/lib/auth/session";
 
-export const metadata = { title: "Settings · Warband admin" };
+export const metadata = { title: "Налаштування · Адміністрування Warband" };
 
 export default async function AdminSettingsPage() {
   await requireAdminPage("/admin/settings");
@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
   return (
     // Plain elements: antd sub-components like Typography.Title can't be used in a server component.
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <h2 style={{ margin: 0 }}>Settings</h2>
+      <h2 style={{ margin: 0 }}>Налаштування</h2>
       <ClubInfoForm info={info} />
       <DefaultHoursForm hours={defaultHours} slotStepMinutes={getConfig().slotStepMinutes} />
     </div>

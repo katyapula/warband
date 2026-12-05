@@ -20,10 +20,10 @@ export async function updateOwnProfileAction(raw: unknown): Promise<ProfileResul
 
   const parsed = parseProfile(raw);
   if (!parsed.ok)
-    return { ok: false, error: "Check the highlighted fields.", fieldErrors: parsed.fieldErrors };
+    return { ok: false, error: "Перевірте виділені поля.", fieldErrors: parsed.fieldErrors };
 
   if (await isUsernameTaken(parsed.data.username, memberId)) {
-    const error = "This username is taken.";
+    const error = "Це ім’я користувача вже зайняте.";
     return { ok: false, error, fieldErrors: { username: error } };
   }
 

@@ -1,7 +1,7 @@
 import { Mark } from "./Mark";
 import { brand, fonts } from "./theme";
 
-export const TAGLINE = "Play casual, dice hard";
+export const TAGLINE = "Граємо легко, кидаємо жорстко";
 
 /** Helmet, name and tagline, stacked. For the sign-in and About pages. */
 export function BrandHero({ name = "Warband", as: Heading = "h1" }: { name?: string; as?: "h1" | "p" }) {

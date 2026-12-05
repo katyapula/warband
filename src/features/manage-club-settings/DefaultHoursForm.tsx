@@ -32,24 +32,24 @@ export function DefaultHoursForm({
         setError(result.error);
         return;
       }
-      message.success("Default working hours saved.");
+      message.success("Типові робочі години збережено.");
       router.refresh();
     });
   }
 
   return (
-    <Card title="Default working hours">
+    <Card title="Типові робочі години">
       <Flex vertical gap={12}>
         <Typography.Text type="secondary">
-          Prefilled when you activate a day; you can change them per day. Changing the defaults
-          doesn&apos;t change days that are already active.
+          Підставляються, коли ви активуєте день; для кожного дня їх можна змінити. Зміна типових
+          годин не впливає на вже активні дні.
         </Typography.Text>
         <HoursPicker
           value={draft}
           onChange={change}
           slotStepMinutes={slotStepMinutes}
           invalid={Boolean(error)}
-          labelPrefix="Default"
+          labelPrefix="Типовий"
         />
         {error && (
           <Typography.Text type="danger" role="alert">
@@ -58,7 +58,7 @@ export function DefaultHoursForm({
         )}
         <div>
           <Button type="primary" loading={saving} onClick={save}>
-            Save hours
+            Зберегти
           </Button>
         </div>
       </Flex>

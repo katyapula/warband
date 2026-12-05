@@ -28,10 +28,10 @@ describe("parseProfile", () => {
   });
 
   it.each([
-    ["", "Username is required."],
-    ["K", "Username must be 2–30 characters."],
-    ["x".repeat(31), "Username must be 2–30 characters."],
-    ["Katya!", "Use letters, digits, spaces and _ . - only."],
+    ["", "Вкажіть ім’я користувача."],
+    ["K", "Ім’я користувача: від 2 до 30 символів."],
+    ["x".repeat(31), "Ім’я користувача: від 2 до 30 символів."],
+    ["Katya!", "Лише літери, цифри, пробіли та _ . -"],
   ])("rejects username %j", (username, message) => {
     expect(fieldError({ username }, "username")).toBe(message);
   });
@@ -40,17 +40,17 @@ describe("parseProfile", () => {
     const r = parseProfile({ ...valid, telegram: " @katya_b " });
     expect(r.ok && r.data.telegram).toBe("katya_b");
     expect(fieldError({ telegram: "kat" }, "telegram")).toBe(
-      "Telegram usernames are 5–32 letters, digits or _.",
+      "Ім’я в Telegram: 5–32 латинські літери, цифри або _.",
     );
     expect(fieldError({ telegram: "katya-b" }, "telegram")).toBe(
-      "Telegram usernames are 5–32 letters, digits or _.",
+      "Ім’я в Telegram: 5–32 латинські літери, цифри або _.",
     );
   });
 
   it("accepts common phone formats and rejects letters", () => {
     expect(parseProfile({ ...valid, phone: "+380 (67) 123-45-67" }).ok).toBe(true);
     expect(fieldError({ phone: "call me" }, "phone")).toBe(
-      "Use digits, spaces and + - ( ) only.",
+      "Лише цифри, пробіли та + - ( )",
     );
   });
 

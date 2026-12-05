@@ -207,7 +207,9 @@ PENDING ──approve──▶ APPROVED
 
 ### Language
 
-- English only. No i18n setup in v1.
+- Ukrainian only (since 2026-12-05). Text is written in Ukrainian in place;
+  no i18n library or translation keys. UI wording for each term is in
+  `GLOSSARY.md` → "Ukrainian UI terms". Code, comments and docs stay in English.
 
 ## Pages
 

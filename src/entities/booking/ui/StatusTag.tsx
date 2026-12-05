@@ -2,11 +2,11 @@ import { BrandTag, type TagTone } from "@/shared/ui/BrandTag";
 import type { ShownStatus } from "../status";
 
 const look: Record<ShownStatus, { label: string; tone: TagTone }> = {
-  PENDING: { label: "Pending", tone: "brass" },
-  APPROVED: { label: "Approved", tone: "moss" },
-  CANCELLED: { label: "Cancelled", tone: "muted" },
-  EXPIRED: { label: "Expired", tone: "muted" },
-  COMPLETED: { label: "Completed", tone: "text" },
+  PENDING: { label: "Очікує", tone: "brass" },
+  APPROVED: { label: "Підтверджено", tone: "moss" },
+  CANCELLED: { label: "Скасовано", tone: "muted" },
+  EXPIRED: { label: "Протерміновано", tone: "muted" },
+  COMPLETED: { label: "Завершено", tone: "text" },
 };
 
 export function StatusTag({ status }: { status: ShownStatus }) {

@@ -3,7 +3,7 @@ import { formatDate } from "@/shared/lib/time";
 import { Arrow, TodayLink } from "./DayStrip";
 import { DayCellMarks, dayHref, dayLabel, dayState, type DayMarks } from "./dayMarks";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
 
 /**
  * The month holding the selected day, Monday-first, with ‹ › a month at a
@@ -30,13 +30,13 @@ export function MonthCalendar({
   const month = formatDate(selected, { month: "long", year: "numeric" });
 
   return (
-    <nav aria-label="Month" className="wb-cal">
+    <nav aria-label="Календар" className="wb-cal">
       <div className="wb-cal-top">
         <TodayLink selected={selected} today={today} />
         <div className="wb-cal-title">
-          <Arrow target={prev} label="Previous month" glyph="‹" />
+          <Arrow target={prev} label="Попередній місяць" glyph="‹" />
           <h2 className="wb-strip-month">{month}</h2>
-          <Arrow target={next} label="Next month" glyph="›" />
+          <Arrow target={next} label="Наступний місяць" glyph="›" />
         </div>
       </div>
       <table className="wb-cal-grid">

@@ -24,8 +24,8 @@ function BookingRow({ b }: { b: MyBooking }) {
         <span>{b.tableName}</span>
         <StatusTag status={b.status} />
         {b.onInactiveDay && (
-          <BrandTag tone="brass" title="The club deactivated this day after you booked. An admin will sort it out.">
-            ⚠ On inactive day
+          <BrandTag tone="brass" title="Клуб деактивував цей день уже після вашого бронювання. Адміністратор із цим розбереться.">
+            ⚠ У неактивний день
           </BrandTag>
         )}
         {b.canCancel && (
@@ -41,7 +41,7 @@ function BookingRow({ b }: { b: MyBooking }) {
       )}
       {b.adminComment && (
         <Typography.Text style={{ display: "block", fontSize: 13 }}>
-          <Typography.Text type="secondary">Admin:</Typography.Text> {b.adminComment}
+          <Typography.Text type="secondary">Адміністратор:</Typography.Text> {b.adminComment}
         </Typography.Text>
       )}
     </li>
@@ -62,23 +62,23 @@ function List({ bookings, empty }: { bookings: MyBooking[]; empty: ComponentProp
 /** Own bookings: Upcoming (not yet ended) and Past, with status and admin comment. */
 export function MyBookingsList({ upcoming, past }: { upcoming: MyBooking[]; past: MyBooking[] }) {
   return (
-    <Card title={<h1 style={{ margin: 0, fontSize: 20 }}>My bookings</h1>}>
+    <Card title={<h1 style={{ margin: 0, fontSize: 20 }}>Мої бронювання</h1>}>
       <Tabs
         items={[
           {
             key: "upcoming",
-            label: `Upcoming (${upcoming.length})`,
+            label: `Майбутні (${upcoming.length})`,
             children: (
               <List
                 bookings={upcoming}
-                empty={{ title: "No upcoming bookings", action: { href: "/", label: "Book a table" } }}
+                empty={{ title: "Майбутніх бронювань немає", action: { href: "/", label: "Забронювати стіл" } }}
               />
             ),
           },
           {
             key: "past",
-            label: `Past (${past.length})`,
-            children: <List bookings={past} empty={{ title: "No past bookings yet" }} />,
+            label: `Минулі (${past.length})`,
+            children: <List bookings={past} empty={{ title: "Минулих бронювань ще немає" }} />,
           },
         ]}
       />

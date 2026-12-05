@@ -30,7 +30,7 @@ export function MemberCardModal({ member, onClose }: { member: MemberCard | null
         member && (
           <span>
             {member.username}{" "}
-            {member.role === "ADMIN" ? <BrandTag tone="accent">Admin</BrandTag> : <Tag>Member</Tag>}
+            {member.role === "ADMIN" ? <BrandTag tone="accent">Адміністратор</BrandTag> : <Tag>Учасник</Tag>}
           </span>
         )
       }
@@ -41,15 +41,15 @@ export function MemberCardModal({ member, onClose }: { member: MemberCard | null
             column={1}
             size="small"
             items={[
-              { key: "fullName", label: "Full name", children: member.fullName ?? dash },
+              { key: "fullName", label: "Повне ім’я", children: member.fullName ?? dash },
               {
                 key: "email",
-                label: "Email",
+                label: "Ел. пошта",
                 children: <a href={`mailto:${member.email}`}>{member.email}</a>,
               },
               {
                 key: "phone",
-                label: "Phone",
+                label: "Телефон",
                 children: member.phone ? <a href={`tel:${member.phone.replace(/\s/g, "")}`}>{member.phone}</a> : dash,
               },
               {
@@ -65,12 +65,12 @@ export function MemberCardModal({ member, onClose }: { member: MemberCard | null
               },
               {
                 key: "since",
-                label: "Member since",
-                children: new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" }).format(new Date(member.createdAt)),
+                label: "Учасник з",
+                children: new Intl.DateTimeFormat("uk-UA", { dateStyle: "medium" }).format(new Date(member.createdAt)),
               },
               {
                 key: "notes",
-                label: "Admin notes",
+                label: "Нотатки адміністратора",
                 children: member.adminNotes ? (
                   <span style={{ whiteSpace: "pre-wrap" }}>{member.adminNotes}</span>
                 ) : (
@@ -80,7 +80,7 @@ export function MemberCardModal({ member, onClose }: { member: MemberCard | null
             ]}
           />
           <Typography.Paragraph type="secondary" style={{ margin: "12px 0 0", fontSize: 13 }}>
-            Only admins see this. Edit in <Link href="/admin/members">Admin → Members</Link>.
+            Це бачать лише адміністратори. Редагувати: <Link href="/admin/members">Адміністрування → Учасники</Link>.
           </Typography.Paragraph>
         </>
       )}
