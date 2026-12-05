@@ -76,8 +76,12 @@ A booking an admin has accepted.
 _Avoid_: Confirmed, accepted
 
 **Cancelled**:
-A booking withdrawn by its member or an admin before it took place. An admin declining a pending booking cancels it; the admin comment says why. Bookings are never deleted.
+A booking withdrawn before 2026-12-05, when Cancel was replaced by Delete. Nothing sets it now; old rows still show it.
 _Avoid_: Deleted, removed, rejected, declined
+
+**Delete** (a booking):
+Remove a booking for good, after a confirmation modal; nothing is kept. Members: their own pending/approved booking before it starts. Admins: any booking, any time (also how a pending booking is declined).
+_Avoid_: Cancel, remove, reject
 
 **Expired**:
 A pending booking whose start time passed without an admin decision.
@@ -91,7 +95,7 @@ _Avoid_: Finished, done, past booking
 An approved booking, or a pending one that hasn't expired; it prevents overlapping bookings on the same table.
 
 **Admin comment**:
-A note an admin attaches to a booking (reason for cancelling, editing or a conflict), visible to the booker and admins.
+A note an admin attaches to a booking (reason for editing, or a conflict), visible to the booker and admins.
 _Avoid_: Reason, status note
 
 **Needs attention**:
@@ -135,6 +139,7 @@ The app's UI is Ukrainian; code and docs stay English. Use these words on screen
 | Whole day | Увесь день |
 | Booking window | вікно бронювання |
 | Pending / Approved / Cancelled / Expired / Completed | Очікує / Підтверджено / Скасовано / Протерміновано / Завершено |
+| Delete (a booking) | Видалити |
 | Blocking booking | (not shown on screen) |
 | Admin comment | коментар адміністратора |
 | Needs attention | Потребує уваги |

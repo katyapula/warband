@@ -60,18 +60,23 @@ describe("shapeDayBookings", () => {
     expect(shapeDayBookings(all, null, now).every((b) => b.memberId === null)).toBe(true);
   });
 
-  it("lets admins approve pending and edit or cancel open bookings that haven't started", () => {
+  it("lets admins approve pending and edit open bookings, delete any that haven't started", () => {
     const out = shapeDayBookings(all, { id: "admin", isAdmin: true }, now);
     const flags = (id: string) => {
       const b = out.find((x) => x.id === id)!;
-      return [b.canApprove, b.canEdit, b.canCancel];
+      return [b.canApprove, b.canEdit, b.canDelete];
     };
     expect(flags("own")).toEqual([true, true, true]); // pending
     expect(flags("member")).toEqual([false, true, true]); // approved
-    expect(flags("cancelled")).toEqual([false, false, false]);
-    expect(flags("expired")).toEqual([false, false, false]);
+    expect(flags("cancelled")).toEqual([false, false, true]); // admins delete any booking
+    expect(flags("expired")).toEqual([false, false, true]);
     const asMember = shapeDayBookings(all, { id: "me", isAdmin: false }, now);
     expect(asMember.some((b) => b.canApprove || b.canEdit)).toBe(false);
+  });
+
+  it("offers Delete on every booking to admins", () => {
+    const asAdmin = shapeDayBookings(all, { id: "admin", isAdmin: true }, now);
+    expect(asAdmin.every((b) => b.canDelete)).toBe(true); // incl. cancelled and expired
   });
 
   it("shows the admin comment to the booker and admins only", () => {
@@ -85,11 +90,11 @@ describe("shapeDayBookings", () => {
     ]);
   });
 
-  it("lets members cancel only their own bookings that haven't started", () => {
+  it("lets members delete only their own bookings that haven't started", () => {
     const started = row({ id: "started", userId: "me", startsAt: new Date("2026-11-18T09:00:00Z") });
     const out = shapeDayBookings([...all, started], { id: "me", isAdmin: false }, now);
-    expect(out.filter((b) => b.canCancel).map((b) => b.id)).toEqual(["own"]);
-    expect(shapeDayBookings(all, null, now).some((b) => b.canCancel)).toBe(false);
+    expect(out.filter((b) => b.canDelete).map((b) => b.id)).toEqual(["own"]);
+    expect(shapeDayBookings(all, null, now).some((b) => b.canDelete)).toBe(false);
   });
 
   it("flags blocking bookings on an inactive day for admins and the booker", () => {

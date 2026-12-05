@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import Link from "next/link";
 import type { MyBooking } from "@/entities/booking/myBookings";
 import { StatusTag } from "@/entities/booking/ui/StatusTag";
-import { CancelBookingButton } from "@/features/cancel-booking/CancelBookingButton";
+import { DeleteBookingButton } from "@/features/delete-booking/DeleteBookingButton";
 import { formatDate } from "@/shared/lib/time";
 import { BrandTag } from "@/shared/ui/BrandTag";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -28,9 +28,9 @@ function BookingRow({ b }: { b: MyBooking }) {
             ⚠ У неактивний день
           </BrandTag>
         )}
-        {b.canCancel && (
+        {b.canDelete && (
           <span style={{ marginLeft: "auto" }}>
-            <CancelBookingButton bookingId={b.id} time={`${day}, ${b.time}`} />
+            <DeleteBookingButton bookingId={b.id} who={`${day}, ${b.time}, ${b.tableName}`} />
           </span>
         )}
       </Flex>

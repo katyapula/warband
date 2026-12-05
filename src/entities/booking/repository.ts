@@ -12,7 +12,7 @@ import type { WriteErrorCode } from "./messages";
 import { freeGaps, type Gap } from "./gaps";
 import { checkBooking, checkEdit, type BookingConfig, type BookingRequest } from "./rules";
 import {
-  canCancel,
+  canDelete,
   canApprove,
   canEdit,
   initialStatus,
@@ -232,30 +232,22 @@ export async function updateBooking(p: {
 }
 
 /**
- * Cancels a pending/approved booking before it starts, if the actor may
- * (`canCancel`). An admin may set the admin comment at the same time.
+ * Deletes a booking for good if the actor may (`canDelete`): admins any
+ * booking, members their own open one before it starts. Nothing is kept.
  */
-export async function cancelBooking(p: {
-  id: string;
-  actor: Actor;
-  now: Date;
-  adminComment?: string | null;
-}): Promise<WriteResult> {
+export async function deleteBooking(p: { id: string; actor: Actor; now: Date }): Promise<WriteResult> {
   const booking = await prisma.booking.findUnique({
     where: { id: p.id },
     select: { status: true, startsAt: true, endsAt: true, userId: true },
   });
   if (!booking) return { ok: false, errors: ["NOT_FOUND"] };
-  if (!canCancel(booking, p.actor, p.now)) return { ok: false, errors: ["NOT_ALLOWED"] };
-  // Conditional on the state just checked, so a concurrent change isn't overwritten.
-  const { count } = await prisma.booking.updateMany({
-    where: { id: p.id, status: booking.status, startsAt: { gt: p.now } },
-    data: {
-      status: "CANCELLED",
-      ...(p.actor.isAdmin && p.adminComment !== undefined ? { adminComment: p.adminComment } : {}),
-    },
+  if (!canDelete(booking, p.actor, p.now)) return { ok: false, errors: ["NOT_ALLOWED"] };
+  // A member's delete is conditional on the state just checked, so a booking
+  // that an admin changed or that started meanwhile isn't deleted.
+  const { count } = await prisma.booking.deleteMany({
+    where: p.actor.isAdmin ? { id: p.id } : { id: p.id, status: booking.status, startsAt: { gt: p.now } },
   });
-  return count ? { ok: true } : { ok: false, errors: ["NOT_ALLOWED"] };
+  return count ? { ok: true } : { ok: false, errors: [p.actor.isAdmin ? "NOT_FOUND" : "NOT_ALLOWED"] };
 }
 
 /** Approves a pending booking that hasn't expired. Declining one is a cancel. */

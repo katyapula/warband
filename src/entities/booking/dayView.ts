@@ -2,8 +2,8 @@
 // visibility"). The repository calls this before anything reaches the UI.
 import {
   canApprove,
-  canCancel,
   canEdit,
+  canDelete,
   displayStatus,
   isBlocking,
   isOnInactiveDay,
@@ -50,8 +50,8 @@ export type DayBooking = {
   walkInContact: string | null;
   /** Own bookings and admins only. */
   adminComment: string | null;
-  /** The viewer may cancel it now (see `canCancel`). */
-  canCancel: boolean;
+  /** The viewer may delete it now (see `canDelete`). */
+  canDelete: boolean;
   /** Admins: approve now. */
   canApprove: boolean;
   /** Admins: edit now. */
@@ -96,7 +96,7 @@ export function shapeDayBookings(
         note: seesDetails ? b.note : null,
         walkInContact: isAdmin ? b.walkInContact : null,
         adminComment: seesDetails ? b.adminComment : null,
-        canCancel: viewer !== null && canCancel(b, viewer, now),
+        canDelete: viewer !== null && canDelete(b, viewer, now),
         canApprove: viewer !== null && canApprove(b, viewer, now),
         canEdit: viewer !== null && canEdit(b, viewer, now),
         onInactiveDay: seesDetails && isOnInactiveDay(b, day, now),

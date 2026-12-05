@@ -3,17 +3,17 @@
 import { App, Button, Flex } from "antd";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { cancelBookingAction } from "@/features/cancel-booking/actions";
+import { DeleteBookingButton } from "@/features/delete-booking/DeleteBookingButton";
 import { approveBookingAction, setAdminCommentAction } from "./actions";
 import { CommentPrompt } from "./CommentPrompt";
 
-type Prompt = "cancel" | "comment" | null;
+type Prompt = "comment" | null;
 
 /**
  * An admin's buttons on one booking row, without overlaps: Approve (pending),
- * Edit (open, not started; its modal holds the admin comment), Cancel (open,
- * not started; also how a pending booking is declined), and Comment only
- * where Edit isn't offered (past, cancelled, expired, completed).
+ * Edit (open, not started; its modal holds the admin comment), Comment only
+ * where Edit isn't offered (past, cancelled, expired, completed), and Delete
+ * (any booking, for good; also how a pending booking is declined) last.
  */
 export function AdminBookingActions({
   booking,
@@ -26,7 +26,7 @@ export function AdminBookingActions({
     adminComment: string | null;
     canApprove: boolean;
     canEdit: boolean;
-    canCancel: boolean;
+    canDelete: boolean;
   };
   onEdit: () => void;
 }) {
@@ -71,17 +71,6 @@ export function AdminBookingActions({
           Редагувати
         </Button>
       )}
-      {booking.canCancel && (
-        <Button
-          size="small"
-          danger
-          type="text"
-          aria-label={`Скасувати: ${who}`}
-          onClick={() => setPrompt("cancel")}
-        >
-          Скасувати
-        </Button>
-      )}
       {!booking.canEdit && (
         <Button
           size="small"
@@ -92,24 +81,8 @@ export function AdminBookingActions({
           {booking.adminComment ? "Змінити коментар" : "Коментар"}
         </Button>
       )}
+      {booking.canDelete && <DeleteBookingButton bookingId={booking.id} who={who} subtle />}
 
-      {prompt === "cancel" && (
-        <CommentPrompt
-          title="Скасувати це бронювання?"
-          description={`${who}. Стіл стане вільним для інших.`}
-          okText="Скасувати бронювання"
-          cancelText="Ні"
-          danger
-          initialComment={booking.adminComment}
-          onClose={() => setPrompt(null)}
-          onSubmit={async (adminComment) =>
-            after(
-              await cancelBookingAction({ id: booking.id, adminComment }),
-              "Бронювання скасовано.",
-            )
-          }
-        />
-      )}
       {prompt === "comment" && (
         <CommentPrompt
           title="Коментар адміністратора"

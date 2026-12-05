@@ -41,7 +41,7 @@ _Last updated: 2026-12-05_
   as a member or admin in a browser. The app icon and social card PNG still
   show the English tagline.
 - **Speed** (2026-12-05): on `perf-loading-caching` (from
-  `slice-11-month-calendar`, uncommitted): loading skeleton, day view in two
+  `slice-11-month-calendar`): loading skeleton, day view in two
   query rounds, tagged caches for settings/club days/tables (see
   `ARCHITECTURE.md` → "Caching"). Visitor home 0.40 s → 0.15 s against a
   local production build. Not yet checked signed in as admin (admin
@@ -50,6 +50,17 @@ _Last updated: 2026-12-05_
   day panel); `staleTimes` 30 s keeps visited days. Not yet checked in a
   browser. Next ideas: antd bundle
   (~600 kB first load on `/`), the async header blocking first paint.
+- **Delete replaces Cancel** (2026-12-05): on `admin-remove-booking` (from
+  `perf-loading-caching`). Видалити with a confirmation modal
+  deletes for good: members their own open bookings before start, admins
+  any booking any time (also how they decline). `CANCELLED` stays for old
+  rows only. Not yet checked in a browser. Admins can't reach bookings the
+  admin day view hides (cancelled ones on inactive days, bookings on
+  inactive tables). Same branch: admins' own-booking days are highlighted
+  like members' (the pending badge now sits above the fold), and the admin
+  Add modal has a Для іншого / Для себе switcher. Not checked in a browser.
+- **Branch stack** (all pushed, no PRs yet): `slice-11-month-calendar` →
+  `perf-loading-caching` → `admin-remove-booking`. Merge in that order.
 - **Releasing a schema change:** Vercel doesn't run migrations. Run
   `prisma migrate deploy` against the production database before (or
   right as) the code that needs it reaches `main`.

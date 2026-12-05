@@ -9,7 +9,7 @@ import { MemberCardModal, type MemberCard } from "@/entities/user/ui/MemberCardM
 import type { BookerOption } from "@/entities/booking/booker";
 import { AdminBookingModal, type AdminBookingTarget } from "@/features/booking-form/AdminBookingModal";
 import { BookingModal } from "@/features/booking-form/BookingModal";
-import { CancelBookingButton } from "@/features/cancel-booking/CancelBookingButton";
+import { DeleteBookingButton } from "@/features/delete-booking/DeleteBookingButton";
 import { AdminBookingActions } from "@/features/review-booking/AdminBookingActions";
 import { BrandTag } from "@/shared/ui/BrandTag";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -30,7 +30,7 @@ export type DayTableBooking = {
   note: string | null;
   walkInContact: string | null;
   adminComment: string | null;
-  canCancel: boolean;
+  canDelete: boolean;
   canApprove: boolean;
   canEdit: boolean;
   /** Blocking on a day that isn't active (admins and the booker see ⚠). */
@@ -62,6 +62,8 @@ export type AdminContext = {
   /** Active dates from today to the end of the window. */
   dates: string[];
   bookers: BookerOption[];
+  /** The signed-in admin, for "Для себе" in the Add modal. */
+  selfId: string;
   rules: SlotRules;
 } | null;
 
@@ -182,9 +184,9 @@ export function DayTables({
                         }
                       />
                     )}
-                    {b.canCancel && !isAdmin && (
+                    {b.canDelete && !isAdmin && (
                       <span style={{ marginLeft: "auto" }}>
-                        <CancelBookingButton bookingId={b.id} time={b.time} />
+                        <DeleteBookingButton bookingId={b.id} who={`${t.name}, ${b.time}`} />
                       </span>
                     )}
                   </Flex>
@@ -212,6 +214,7 @@ export function DayTables({
           tables={tables}
           dates={admin.dates}
           members={admin.bookers}
+          selfId={admin.selfId}
           rules={admin.rules}
         />
       )}

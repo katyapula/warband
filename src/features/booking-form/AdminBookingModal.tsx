@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, App, AutoComplete, Button, Flex, Form, Input, Modal, Select, Typography } from "antd";
+import { Alert, App, AutoComplete, Button, Flex, Form, Input, Modal, Segmented, Select, Typography } from "antd";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ADMIN_COMMENT_MAX } from "@/entities/booking/adminInput";
@@ -9,6 +9,7 @@ import {
   resolveBooker,
   WALK_IN_CONTACT_MAX,
   WALK_IN_NAME_MAX,
+  type Booker,
   type BookerOption,
 } from "@/entities/booking/booker";
 import { endChoices, startChoices, type SlotRules } from "@/entities/booking/gaps";
@@ -44,10 +45,14 @@ const toOptions = (times: string[]) => times.map((t) => ({ value: t, label: time
 const withValue = (times: string[], value: string | null) =>
   value && !times.includes(value) ? [value, ...times].sort() : times;
 
+/** Add: book for someone else (the booker field) or for the admin themselves. */
+type BookFor = "other" | "self";
+
 /**
- * Admin Add / Edit. Add: booker (a member from the autocomplete, or a typed
- * name that makes a walk-in booking), approved from the start. Edit: the
- * member can't change; walk-in details can; the status is kept.
+ * Admin Add / Edit. Add: for someone else (a member from the autocomplete, or
+ * a typed name that makes a walk-in booking) or for the admin themselves;
+ * approved from the start. Edit: the member can't change; walk-in details
+ * can; the status is kept.
  */
 export function AdminBookingModal({
   target,
@@ -55,6 +60,7 @@ export function AdminBookingModal({
   tables,
   dates,
   members,
+  selfId,
   rules,
 }: {
   target: AdminBookingTarget;
@@ -63,12 +69,15 @@ export function AdminBookingModal({
   /** Active dates from today to the end of the window. */
   dates: string[];
   members: BookerOption[];
+  /** The signed-in admin's member id. */
+  selfId: string;
   rules: SlotRules;
 }) {
   const { message } = App.useApp();
   const router = useRouter();
   const editing = target.mode === "edit" ? target.booking : null;
 
+  const [bookFor, setBookFor] = useState<BookFor>("other");
   const [bookerText, setBookerText] = useState(editing?.label ?? "");
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [contact, setContact] = useState(editing?.walkInContact ?? "");
@@ -109,7 +118,11 @@ export function AdminBookingModal({
   const hours = availability?.hours ?? null;
   const wholeDayFree = hours !== null && gaps.some((g) => g.start === toMinutes(hours.openTime) && g.end === toMinutes(hours.closeTime));
 
-  const booker = editing ? null : resolveBooker({ text: bookerText, pickedId, contact }, members);
+  const booker: Booker | null = editing
+    ? null
+    : bookFor === "self"
+      ? { kind: "member", id: selfId }
+      : resolveBooker({ text: bookerText, pickedId, contact }, members);
   const bookerMember = booker?.kind === "member" ? members.find((m) => m.id === booker.id) : undefined;
   const dateOptions = (editing && !dates.includes(editing.date) ? [editing.date, ...dates] : dates).map((d) => ({
     value: d,
@@ -151,7 +164,24 @@ export function AdminBookingModal({
       cancelButtonProps={{ disabled: saving }}
     >
       <Form layout="vertical" component="div">
-        {editing && !editing.isWalkIn ? (
+        {!editing && (
+          <Form.Item
+            label="Бронювання"
+            extra={bookFor === "self" ? "На ваше ім’я; одразу підтверджене." : undefined}
+            style={{ marginBottom: 12 }}
+          >
+            <Segmented<BookFor>
+              aria-label="Для кого бронювання"
+              value={bookFor}
+              onChange={setBookFor}
+              options={[
+                { value: "other", label: "Для іншого" },
+                { value: "self", label: "Для себе" },
+              ]}
+            />
+          </Form.Item>
+        )}
+        {!editing && bookFor === "self" ? null : editing && !editing.isWalkIn ? (
           <Form.Item label="Для кого">
             <Typography.Text strong>{editing.label}</Typography.Text>{" "}
             <Typography.Text type="secondary">(учасник; змінити не можна)</Typography.Text>

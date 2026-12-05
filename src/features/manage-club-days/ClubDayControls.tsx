@@ -135,7 +135,7 @@ export function ClubDayControls({
         >
           <Typography.Paragraph>
             Нові години: {draft.openTime}–{draft.closeTime}. Ці бронювання залишаться як є; за потреби
-            відредагуйте або скасуйте їх потім:
+            відредагуйте або видаліть їх потім:
           </Typography.Paragraph>
           <ul style={{ margin: 0, paddingLeft: 20 }}>
             {conflicts?.map((c) => (

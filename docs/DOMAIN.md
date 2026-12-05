@@ -179,7 +179,7 @@ exclusion constraint: it couldn't tell an expired pending booking (stored as
 | Create own booking           | Yes → `PENDING`                          | Yes → `APPROVED`                          |
 | Book for a member or walk-in | No                                       | Yes → `APPROVED`                          |
 | Edit booking                 | No                                       | Any pending/approved, before start; status kept |
-| Cancel booking               | Own, pending/approved, before start      | Any pending/approved, before start        |
+| Delete booking (for good)    | Own, pending/approved, before start      | Any booking, any state, any time          |
 | Approve                      | No                                       | Pending, not expired                      |
 | Set admin comment            | No                                       | Any booking, any time                     |
 | Activate / deactivate / change hours of a day | No                      | Today → end of window                     |
@@ -199,14 +199,18 @@ exclusion constraint: it couldn't tell an expired pending booking (stored as
 | From       | To         | Who                         | Condition                 |
 | ---------- | ---------- | --------------------------- | ------------------------- |
 | PENDING    | APPROVED   | Admin                       | not expired               |
-| PENDING    | CANCELLED  | Owner or Admin              | before `startsAt`         |
-| APPROVED   | CANCELLED  | Owner or Admin              | before `startsAt`         |
 
+There is no Cancel (dropped 2026-12-05): **Delete** removes the row for
+good, with no history (`canDelete`). Owners may delete their own
+pending/approved booking before `startsAt`; admins any booking, in any
+state, at any time. Walk-in bookings have no owner; only admins can delete
+them. An admin declines a pending booking by deleting it.
+
+`CANCELLED` stays in the enum only for bookings cancelled before
+2026-12-05 (and rejected ones merged into it on 2026-11-16, migration
+`20261116210000_merge_rejected_into_cancelled`); nothing sets it now.
 `CANCELLED`, Expired and Completed are terminal and read-only (admins may
-still set the admin comment). There is no rejected status: an admin
-declines a pending booking by cancelling it, and the admin comment says
-why (merged 2026-11-16, migration `20261116210000_merge_rejected_into_cancelled`). Walk-in bookings have no owner;
-only admins can cancel them. Bookings are never deleted.
+still set the admin comment, or delete them).
 
 ### Club day changes
 
@@ -217,7 +221,7 @@ Activating, deactivating or changing a day's hours never modifies bookings.
 - Deactivating: the day's blocking bookings get the **On inactive day**
   flag and count in Needs attention.
 
-Admins resolve them by editing, cancelling, or leaving them with an admin
+Admins resolve them by editing, deleting, or leaving them with an admin
 comment.
 
 ### Accounts and roles
