@@ -101,9 +101,17 @@ _Avoid_: Queue, inbox
 ## Views
 
 **Day view**:
-The home page: a strip of days on top and the selected day's tables and bookings below.
-_Avoid_: Calendar, grid, availability page
+The home page: the month calendar (or day strip) to pick a day, and the selected day's tables and bookings.
+_Avoid_: Grid, availability page
+
+**Month calendar**:
+The month of dates (weeks from Monday) used to pick a day on the day view: beside it on wide screens, behind the Month button on narrow ones. Navigation only.
+_Avoid_: Date picker, month view, grid
 
 **Day strip**:
-The week-at-a-time row of dates above the day view. Admins can also move it back into past days, read-only.
+The week-at-a-time row of dates on narrow screens. Admins can also move it back into past days, read-only.
 _Avoid_: Date picker, calendar bar
+
+**Busy count**:
+The mark on an active day: active tables with at least one booking out of active tables ("5/9"), or **Full** when all have one. Counts pending and approved bookings; on past days, every booking that wasn't cancelled.
+_Avoid_: Occupancy, load

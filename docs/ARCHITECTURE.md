@@ -45,7 +45,7 @@ src/
     manage-members/    # list, edit profiles, roles
     manage-tables/
     manage-club-settings/
-  widgets/             # Composite UI (day strip, day view, header)
+  widgets/             # Composite UI (day picker, day view, header)
   shared/
     lib/               # prisma client, auth helpers, time utils
     config/            # env + app config (timezone, window, step)

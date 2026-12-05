@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 import { freeGaps } from "@/entities/booking/gaps";
+import { busyByDate } from "@/entities/booking/busy";
 import { inactiveDatesWithBookings } from "@/entities/booking/conflicts";
 import {
   listBlockingInRange,
+  listCountedBookings,
   listBlockingOnDate,
   listDayBookings,
   listOwnBookingDates,
@@ -11,6 +13,9 @@ import {
 import {
   canChangeDay,
   landingDate,
+  monthGrid,
+  monthNav,
+  monthOf,
   resolveDayParam,
   stripNav,
   viewableRange,
@@ -27,7 +32,10 @@ import { isAdmin as hasAdminRole } from "@/shared/lib/auth/roles";
 import { dateInZone, formatDate, timeRangeInZone } from "@/shared/lib/time";
 import { brand, tint } from "@/shared/ui/theme";
 import { EmptyState } from "@/shared/ui/EmptyState";
-import { DayStrip } from "@/widgets/day-strip/DayStrip";
+import { DayPicker } from "@/widgets/day-picker/DayPicker";
+import type { DayMarks } from "@/widgets/day-picker/dayMarks";
+import { DayStrip } from "@/widgets/day-picker/DayStrip";
+import { MonthCalendar } from "@/widgets/day-picker/MonthCalendar";
 import { DayTables, type AddContext, type AdminContext, type DayTable } from "./DayTables";
 
 const muted = { margin: 0, opacity: 0.65 } as const;
@@ -46,7 +54,7 @@ const times = (time: string) => {
 };
 
 /**
- * Home: club header, day strip, and the selected day (`?date=`) as the
+ * Home: club header, month calendar (week strip on narrow screens), and the selected day (`?date=`) as the
  * viewer may see it. Plain elements here; antd lives in client children.
  */
 export async function DayView({ dateParam }: { dateParam: string | string[] | undefined }) {
@@ -69,25 +77,36 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
   if (!resolved.ok) redirect("/");
   const date = resolved.date;
 
+  // Marks cover the strip's week and the calendar's month (the week may cross into the next).
   const week = weekOf(date);
-  const [settings, weekDays, ownDates, pendingCounts, weekBlocking] = await Promise.all([
+  const month = monthOf(date);
+  const first = week[0]! < month.first ? week[0]! : month.first;
+  const last = week[6]! > month.last ? week[6]! : month.last;
+  const [settings, shownDays, ownDates, pendingCounts, blockingShown, counted, tableRows] = await Promise.all([
     getClubSettings(),
-    listClubDays(week[0]!, week[6]!),
+    listClubDays(first, last),
     member && !isAdmin
-      ? listOwnBookingDates({ userId: member.id, first: week[0]!, last: week[6]!, now, timeZone })
+      ? listOwnBookingDates({ userId: member.id, first, last, now, timeZone })
       : new Set<string>(),
-    isAdmin
-      ? listPendingCounts({ first: week[0]!, last: week[6]!, now, timeZone })
-      : new Map<string, number>(),
-    isAdmin ? listBlockingInRange({ first: week[0]!, last: week[6]!, now, timeZone }) : [],
+    isAdmin ? listPendingCounts({ first, last, now, timeZone }) : new Map<string, number>(),
+    isAdmin ? listBlockingInRange({ first, last, now, timeZone }) : [],
+    listCountedBookings({ first, last, timeZone }),
+    listActiveTables(),
   ]);
-  const warnDates = inactiveDatesWithBookings(
-    weekBlocking,
-    new Map(weekDays.map((d) => [d.date, { isActive: d.isActive }])),
-    now,
-    timeZone,
-  );
-  const day = weekDays.find((d) => d.date === date) ?? null;
+  const activeDates = new Set(shownDays.filter((d) => d.isActive).map((d) => d.date));
+  const marks: DayMarks = {
+    activeDates,
+    busy: busyByDate({ bookings: counted, activeTableIds: tableRows.map((t) => t.id), activeDates, today, now, timeZone }),
+    ownDates,
+    pendingCounts,
+    warnDates: inactiveDatesWithBookings(
+      blockingShown,
+      new Map(shownDays.map((d) => [d.date, { isActive: d.isActive }])),
+      now,
+      timeZone,
+    ),
+  };
+  const day = shownDays.find((d) => d.date === date) ?? null;
   const isActive = day?.isActive ?? false;
   const isPast = date < today;
 
@@ -98,7 +117,7 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
   // Active day: everyone sees the tables. Inactive day: admins see tables
   // that still have bookings, members their own bookings (⚠), visitors nothing.
   if (isActive || viewer) {
-    const rows = await listActiveTables();
+    const rows = tableRows;
     const tableIds = rows.map((t) => t.id);
     const dayState = day ? { isActive: day.isActive } : null;
     const [allBookings, blocking] = await Promise.all([
@@ -161,7 +180,8 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
 
   const { info } = settings;
   const inRange = (d: string) => (range.first === null || d >= range.first) && d <= range.last;
-  const { prev, next } = stripNav(date, range);
+  const weekNav = stripNav(date, range);
+  const monthTargets = monthNav(date, range);
   const nextOpen = upcomingActive.find((d) => d > date) ?? null;
 
   return (
@@ -171,78 +191,94 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
         {info.location && <p style={muted}>{info.location}</p>}
       </header>
 
-      <DayStrip
-        week={week}
-        selected={date}
-        today={today}
-        isViewable={inRange}
-        activeDates={new Set(weekDays.filter((d) => d.isActive).map((d) => d.date))}
-        ownDates={ownDates}
-        pendingCounts={pendingCounts}
-        warnDates={warnDates}
-        prev={prev}
-        next={next}
-      />
+      <div className="wb-home">
+        <aside className="wb-home-picker">
+          <DayPicker
+            key={date}
+            strip={
+              <DayStrip
+                week={week}
+                selected={date}
+                today={today}
+                isViewable={inRange}
+                marks={marks}
+                prev={weekNav.prev}
+                next={weekNav.next}
+              />
+            }
+            calendar={
+              <MonthCalendar
+                weeks={monthGrid(date)}
+                selected={date}
+                today={today}
+                isViewable={inRange}
+                marks={marks}
+                prev={monthTargets.prev}
+                next={monthTargets.next}
+              />
+            }
+          />
+        </aside>
 
-      <section aria-labelledby="day-title" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <div>
-          <h2 id="day-title" style={{ margin: 0, fontSize: 20 }}>
-            {dateLabel}
-            {date === today && " · Today"}
-          </h2>
-          {isActive && day && (
-            <p style={muted}>
-              Open {day.openTime}–{day.closeTime}
+        <section aria-labelledby="day-title" className="wb-home-day">
+          <div>
+            <h2 id="day-title" style={{ margin: 0, fontSize: 20 }}>
+              {dateLabel}
+              {date === today && " · Today"}
+            </h2>
+            {isActive && day && (
+              <p style={muted}>
+                Open {day.openTime}–{day.closeTime}
+              </p>
+            )}
+            {isAdmin && !isActive && <p style={muted}>Inactive day: not open for booking.</p>}
+            {isAdmin && isPast && <p style={muted}>Past day: read-only.</p>}
+          </div>
+
+          {isAdmin && canChangeDay(date, today, bookingWindowDays) && (
+            <ClubDayControls
+              // Remount when the stored day changes so the hours draft starts fresh.
+              key={`${date}|${isActive}|${day?.openTime}|${day?.closeTime}`}
+              date={date}
+              isActive={isActive}
+              hours={day ? { openTime: day.openTime, closeTime: day.closeTime } : settings.defaultHours}
+              slotStepMinutes={slotStepMinutes}
+            />
+          )}
+
+          {!isActive && !isAdmin &&
+            (upcomingActive.length === 0 ? (
+              <EmptyState title="No days open for booking yet">Check back soon.</EmptyState>
+            ) : (
+              <EmptyState
+                title={`Sorry, ${info.name} is chilling today`}
+                action={
+                  nextOpen
+                    ? { href: `/?date=${nextOpen}`, label: `Next open day: ${formatDate(nextOpen, { weekday: "short", day: "numeric", month: "short" })}` }
+                    : undefined
+                }
+              >
+                See you next time.
+              </EmptyState>
+            ))}
+          {!isActive && tables.length > 0 && (
+            <p role="note" style={warning}>
+              {isAdmin
+                ? "⚠ This day isn't active but still has bookings. Move them (Edit), cancel them, or leave an admin comment."
+                : "⚠ Your booking below is on a day the club closed after you booked. An admin will sort it out; you can also cancel it."}
             </p>
           )}
-          {isAdmin && !isActive && <p style={muted}>Inactive day: not open for booking.</p>}
-          {isAdmin && isPast && <p style={muted}>Past day: read-only.</p>}
-        </div>
-
-        {isAdmin && canChangeDay(date, today, bookingWindowDays) && (
-          <ClubDayControls
-            // Remount when the stored day changes so the hours draft starts fresh.
-            key={`${date}|${isActive}|${day?.openTime}|${day?.closeTime}`}
-            date={date}
-            isActive={isActive}
-            hours={day ? { openTime: day.openTime, closeTime: day.closeTime } : settings.defaultHours}
-            slotStepMinutes={slotStepMinutes}
-          />
-        )}
-
-        {!isActive && !isAdmin &&
-          (upcomingActive.length === 0 ? (
-            <EmptyState title="No days open for booking yet">Check back soon.</EmptyState>
-          ) : (
-            <EmptyState
-              title={`Sorry, ${info.name} is chilling today`}
-              action={
-                nextOpen
-                  ? { href: `/?date=${nextOpen}`, label: `Next open day: ${formatDate(nextOpen, { weekday: "short", day: "numeric", month: "short" })}` }
-                  : undefined
-              }
-            >
-              See you next time.
-            </EmptyState>
-          ))}
-        {!isActive && tables.length > 0 && (
-          <p role="note" style={warning}>
-            {isAdmin
-              ? "⚠ This day isn't active but still has bookings. Move them (Edit), cancel them, or leave an admin comment."
-              : "⚠ Your booking below is on a day the club closed after you booked. An admin will sort it out; you can also cancel it."}
-          </p>
-        )}
-        {(isActive || tables.length > 0) && (
-          <DayTables
-            tables={tables}
-            isAdmin={isAdmin}
-            add={add}
-            admin={admin}
-            members={members}
-            hours={isActive && day ? { openTime: day.openTime, closeTime: day.closeTime } : null}
-          />
-        )}
-      </section>
+          {(isActive || tables.length > 0) && (
+            <DayTables
+              tables={tables}
+              isAdmin={isAdmin}
+              add={add}
+              admin={admin}
+              members={members}
+            />
+          )}
+        </section>
+      </div>
     </div>
   );
 }

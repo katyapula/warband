@@ -46,6 +46,14 @@ branch names from an earlier Jira board.
 | 9  | Admin booking & edit     | Admin Add/Edit modal: booker autocomplete over members, walk-in name/contact; approved immediately; admin edit keeps status | 4, 8       |
 | 10 | Conflicts                | ⚠ On inactive day on day view and My bookings; inactive days with bookings shown to admins and counted in Needs attention; ⚠ in strip; Edit hours confirmation listing bookings outside the new hours | 7, 8 |
 
+## After v1
+
+Feature slices after the release branch from `main` and merge back into it.
+
+| #  | Slice                    | Includes                                                                                     | Depends on |
+| -- | ------------------------ | -------------------------------------------------------------------------------------------- | ---------- |
+| 11 | Month calendar           | Month calendar replaces the week strip on wide screens (calendar left, day right); narrow screens keep the strip plus a Month button; busy count ("5/9" / Full) on calendar and strip, past days count non-cancelled bookings; per-table timeline bar removed | 10 |
+
 ## Not in v1
 
 See "Out of scope" and "Next version ideas" in [`PRODUCT.md`](./PRODUCT.md).

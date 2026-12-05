@@ -14,8 +14,6 @@ import { AdminBookingActions } from "@/features/review-booking/AdminBookingActio
 import { BrandTag } from "@/shared/ui/BrandTag";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { brand } from "@/shared/ui/theme";
-import { segmentLabel, segmentStyle, TableTimeline } from "./TableTimeline";
-import { segmentKind, type Hours, type SegmentKind } from "./timeline";
 
 /** A booking row, already shaped for the viewer (entities/booking/dayView). */
 export type DayTableBooking = {
@@ -74,11 +72,8 @@ export function DayTables({
   add,
   admin = null,
   members = {},
-  hours = null,
 }: {
   tables: DayTable[];
-  /** The day's open hours; null on an inactive day (no timeline then). */
-  hours?: Hours | null;
   isAdmin: boolean;
   add: AddContext;
   admin?: AdminContext;
@@ -100,13 +95,8 @@ export function DayTables({
     );
   }
 
-  const kinds = new Set<SegmentKind>(
-    hours ? tables.flatMap((t) => t.bookings.map((b) => segmentKind(b.status))) : [],
-  );
-
   return (
     <Flex vertical gap={12}>
-      {kinds.size > 1 && <TimelineLegend kinds={kinds} />}
       {tables.map((t) => (
         <Card
           key={t.id}
@@ -133,7 +123,6 @@ export function DayTables({
             </Flex>
           }
         >
-          {hours && <TableTimeline hours={hours} bookings={t.bookings} />}
           {t.bookings.length === 0 ? (
             <Typography.Text type="secondary">No bookings yet.</Typography.Text>
           ) : (
@@ -238,21 +227,6 @@ export function DayTables({
           rules={add.rules}
         />
       )}
-    </Flex>
-  );
-}
-
-const LEGEND_ORDER: SegmentKind[] = ["approved", "pending", "taken"];
-
-function TimelineLegend({ kinds }: { kinds: Set<SegmentKind> }) {
-  return (
-    <Flex gap={16} wrap style={{ fontSize: 13 }} aria-hidden>
-      {LEGEND_ORDER.filter((k) => kinds.has(k)).map((k) => (
-        <Flex key={k} gap={6} align="center">
-          <span style={{ width: 16, height: 10, borderRadius: 3, ...segmentStyle[k] }} />
-          {segmentLabel[k]}
-        </Flex>
-      ))}
     </Flex>
   );
 }

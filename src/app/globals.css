@@ -97,7 +97,7 @@ body {
   }
 }
 
-/* Day strip (src/widgets/day-strip/DayStrip.tsx) */
+/* Day picker (src/widgets/day-picker): month calendar, week strip */
 .wb-strip {
   display: flex;
   flex-direction: column;
@@ -217,21 +217,27 @@ a.wb-strip-today:focus-visible {
 }
 .wb-day-marks {
   display: flex;
-  gap: 3px;
-  height: 6px;
+  align-items: center;
+  gap: 4px;
+  min-height: 14px;
 }
-.wb-day-dot,
+/* Busy count: "5/9", or "Full" set apart by weight and case, not colour. */
+.wb-day-busy {
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.wb-day-busy[data-full] {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
 .wb-day-ring {
   width: 6px;
   height: 6px;
   box-sizing: border-box;
   border-radius: 50%;
-}
-.wb-day-dot[data-on] {
-  background: currentColor;
-}
-.wb-day[data-active]:not([data-selected]) .wb-day-dot {
-  background: var(--wb-accent);
 }
 .wb-day-ring {
   border: 1.5px solid currentColor;
@@ -262,6 +268,119 @@ a.wb-strip-today:focus-visible {
   left: 4px;
   font-size: 12px;
   line-height: 1;
+}
+
+/* Month calendar */
+.wb-cal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wb-cal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wb-cal-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.wb-cal-title .wb-strip-month {
+  margin: 0;
+  min-width: 9.5em;
+  text-align: center;
+  font-weight: 400;
+}
+.wb-cal-title .wb-strip-arrow {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+}
+.wb-cal-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+.wb-cal-grid th {
+  padding: 2px 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--wb-muted);
+}
+.wb-cal-grid td {
+  padding: 0;
+}
+.wb-cal-day {
+  min-height: 52px;
+  padding: 6px 0 4px;
+  border-radius: 8px;
+}
+.wb-cal-day .wb-day-number {
+  font-size: 17px;
+}
+
+/* Home layout: calendar beside the day on wide screens, strip above it on narrow ones */
+.wb-home {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.wb-home-day {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.wb-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wb-picker-toggle {
+  align-self: center;
+  padding: 3px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--wb-accent);
+  background: transparent;
+  border: 1px solid var(--wb-accent);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.wb-picker-toggle:hover {
+  background: color-mix(in srgb, var(--wb-accent) 8%, transparent);
+}
+.wb-picker-toggle:focus-visible {
+  outline: 2px solid var(--wb-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 991px) {
+  .wb-picker:not([data-open]) .wb-picker-month,
+  .wb-picker[data-open] .wb-picker-strip {
+    display: none;
+  }
+  .wb-picker-toggle {
+    order: 1;
+  }
+}
+@media (min-width: 992px) {
+  .wb-home {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+  }
+  .wb-home-picker {
+    position: sticky;
+    top: 16px;
+  }
+  .wb-picker-strip,
+  .wb-picker-toggle {
+    display: none;
+  }
 }
 
 /* Sign out etc. on the dark header bar (src/widgets/header/AuthButton.tsx) */

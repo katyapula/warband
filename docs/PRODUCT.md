@@ -43,19 +43,35 @@ details.
 
 ### Day view (Home)
 
-- Home is the day view, at `/?date=YYYY-MM-DD`. A one-week **day strip**
-  with ‹ › arrows sits on top; dates run from today to the end of the
-  booking window. Admins can also go back into past days, read-only.
-- Marks under each day: a dot = active. Members also see a mark on days
-  with their own booking. Admins also see a pending-count badge and ⚠ on
-  inactive days that still have bookings.
+- Home is the day view, at `/?date=YYYY-MM-DD`. Days are picked from a
+  **month calendar** (weeks start on Monday; navigation only). Dates run
+  from today to the end of the booking window; dates outside it are
+  greyed out and can't be picked. Admins can also go back into past days
+  and months, read-only.
+- **Wide screens (≥ 992px):** the month calendar sits on the left, the
+  selected day on the right. ‹ › move a month (keeping the day of the
+  month, clamped to the viewable range).
+- **Narrow screens:** a one-week **day strip** with ‹ › arrows (a week at
+  a time) and a **Month** button that expands the month calendar;
+  picking a day collapses it back to the week.
+- Marks on each day (calendar and strip alike):
+  - Active day: the **busy count**, "5/9" = active tables with at least
+    one pending or approved booking, out of active tables ("0/9" on an
+    open, empty day). When every active table has one: **Full**, styled
+    apart without relying on colour. Inactive days are muted, no count.
+  - Past days (admins): the count includes every booking that wasn't
+    cancelled, so admins see how busy the day was.
+  - Members also see a mark on days with their own booking. Admins also
+    see a pending-count badge and ⚠ on inactive days that still have
+    bookings.
 - Without `date`, members and visitors land on the first active day from
   today; admins land on today. If no day is active, show today with a "no
-  days open for booking yet" message.
-- A compact club header (name, location) sits above the strip; the
+  days open for booking yet" message. The calendar opens on that day's
+  month.
+- A compact club header (name, location) sits above the calendar; the
   description lives on `/about`.
-- The day lists the active tables, each with its bookings in time order.
-  What each role sees and can do:
+- The day lists the active tables, each with its bookings in time order
+  (no per-table timeline bar). What each role sees and can do:
 
 **Visitor**
 - Active day: tables with their booked times, each shown as "Booked". No
@@ -173,7 +189,7 @@ PENDING ──approve──▶ APPROVED
 
 ### Past bookings
 
-- Admins see past days by moving the day strip back; they're read-only
+- Admins see past days by moving the calendar (or day strip) back; they're read-only
   apart from the admin comment. There is no separate archive page.
 - Members see their own past bookings in My bookings.
 
@@ -196,7 +212,7 @@ PENDING ──approve──▶ APPROVED
 
 | Page             | Access  | Purpose                                                    |
 | ---------------- | ------- | ---------------------------------------------------------- |
-| Home (day view)  | All     | Day strip + tables and bookings for the selected day; role-specific actions |
+| Home (day view)  | All     | Month calendar (day strip on narrow screens) + tables and bookings for the selected day; role-specific actions |
 | About            | All     | Club description and location                              |
 | Sign-in          | All     | Google sign-in                                             |
 | My bookings      | Member  | Own upcoming and past bookings with status and admin comment; cancel |
@@ -230,10 +246,12 @@ PENDING ──approve──▶ APPROVED
 - **Archive page**: paginated, filterable list of past bookings.
 - **"Outside working hours" flag** on bookings left outside narrowed hours.
 - **Whole-day bookings** stored as the full date, independent of hours.
-- **Fully booked mark** in the day strip.
+- **Free time per table** ("Free: 16:00–20:00") if members miss the
+  removed timeline bar.
 - **More profile fields** (date of birth, member notes); richer contact
   info for walk-ins and members.
-- **Activating days in bulk** (e.g. "activate every Sat in December").
+- **Activating days in bulk** (e.g. "activate every Sat in December"),
+  likely by selecting days in the month calendar.
 - **Blocking / removing members.**
 - **Notifications** — Telegram is the likely first channel.
 
