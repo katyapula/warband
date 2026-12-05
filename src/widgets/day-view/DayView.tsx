@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { freeGaps } from "@/entities/booking/gaps";
 import { busyByDate } from "@/entities/booking/busy";
 import { inactiveDatesWithBookings } from "@/entities/booking/conflicts";
+import type { TimedBooking } from "@/entities/booking/status";
 import {
   listBlockingInRange,
   listCountedBookings,
@@ -23,7 +24,7 @@ import {
 } from "@/entities/club/calendar";
 import { getClubSettings, listClubDays } from "@/entities/club/repository";
 import { listActiveTables } from "@/entities/table/repository";
-import { listBookerOptions, listMemberProfiles } from "@/entities/user/repository";
+import { listBookerOptions, listMemberProfilesBookedOn } from "@/entities/user/repository";
 import type { MemberCard } from "@/entities/user/ui/MemberCardModal";
 import { ClubDayControls } from "@/features/manage-club-days/ClubDayControls";
 import { getConfig } from "@/shared/config";
@@ -62,12 +63,18 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
   const bookingConfig = { timeZone, bookingWindowDays, slotStepMinutes, minBookingMinutes };
   const now = new Date();
   const today = dateInZone(timeZone, now);
-  const member = await getMember();
+  // Round 1: the member, plus cached reads that don't depend on who's viewing.
+  // The window's last day is the same for everyone; only its first day differs.
+  const windowLast = viewableRange({ today, windowDays: bookingWindowDays, isAdmin: false }).last;
+  const [member, upcoming, settings, tableRows] = await Promise.all([
+    getMember(),
+    listClubDays(today, windowLast),
+    getClubSettings(),
+    listActiveTables(),
+  ]);
   const isAdmin = hasAdminRole(member?.role);
   const viewer = member ? { id: member.id, isAdmin } : null;
-
   const range = viewableRange({ today, windowDays: bookingWindowDays, isAdmin });
-  const upcoming = await listClubDays(today, range.last);
   const upcomingActive = upcoming.filter((d) => d.isActive).map((d) => d.date);
   const resolved = resolveDayParam(
     dateParam,
@@ -82,21 +89,37 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
   const month = monthOf(date);
   const first = week[0]! < month.first ? week[0]! : month.first;
   const last = week[6]! > month.last ? week[6]! : month.last;
-  const [settings, shownDays, ownDates, pendingCounts, blockingShown, counted, tableRows] = await Promise.all([
-    getClubSettings(),
-    listClubDays(first, last),
+  // Cached, so this wait is short; the day's state decides what round 2 loads.
+  const shownDays = await listClubDays(first, last);
+  const day = shownDays.find((d) => d.date === date) ?? null;
+  const isActive = day?.isActive ?? false;
+  const isPast = date < today;
+  // Members add their own bookings on active days; admins use the admin modal.
+  const canAdd = member !== null && !isAdmin && isActive;
+  // Active day: everyone sees the tables. Inactive day: admins see tables
+  // that still have bookings, members their own bookings (⚠), visitors nothing.
+  const showDay = isActive || viewer !== null;
+  const tableIds = tableRows.map((t) => t.id);
+
+  // Round 2: every remaining query at once.
+  const [ownDates, pendingCounts, blockingShown, counted, allBookings, blocking, profiles, bookers] = await Promise.all([
     member && !isAdmin
       ? listOwnBookingDates({ userId: member.id, first, last, now, timeZone })
       : new Set<string>(),
     isAdmin ? listPendingCounts({ first, last, now, timeZone }) : new Map<string, number>(),
     isAdmin ? listBlockingInRange({ first, last, now, timeZone }) : [],
     listCountedBookings({ first, last, timeZone }),
-    listActiveTables(),
+    showDay
+      ? listDayBookings({ date, tableIds, viewer, now, timeZone, day: day ? { isActive: day.isActive } : null })
+      : [],
+    canAdd ? listBlockingOnDate({ date, tableIds, now, timeZone }) : new Map<string, TimedBooking[]>(),
+    isAdmin && showDay ? listMemberProfilesBookedOn({ date, tableIds, timeZone }) : [],
+    isAdmin && isActive ? listBookerOptions() : [],
   ]);
   const activeDates = new Set(shownDays.filter((d) => d.isActive).map((d) => d.date));
   const marks: DayMarks = {
     activeDates,
-    busy: busyByDate({ bookings: counted, activeTableIds: tableRows.map((t) => t.id), activeDates, today, now, timeZone }),
+    busy: busyByDate({ bookings: counted, activeTableIds: tableIds, activeDates, today, now, timeZone }),
     ownDates,
     pendingCounts,
     warnDates: inactiveDatesWithBookings(
@@ -106,37 +129,19 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
       timeZone,
     ),
   };
-  const day = shownDays.find((d) => d.date === date) ?? null;
-  const isActive = day?.isActive ?? false;
-  const isPast = date < today;
-
-  // Members add their own bookings on active days; admins use the admin modal.
-  const canAdd = member !== null && !isAdmin && isActive;
   let tables: DayTable[] = [];
   let members: Record<string, MemberCard> = {};
-  // Active day: everyone sees the tables. Inactive day: admins see tables
-  // that still have bookings, members their own bookings (⚠), visitors nothing.
-  if (isActive || viewer) {
+  if (showDay) {
     const rows = tableRows;
-    const tableIds = rows.map((t) => t.id);
-    const dayState = day ? { isActive: day.isActive } : null;
-    const [allBookings, blocking] = await Promise.all([
-      listDayBookings({ date, tableIds, viewer, now, timeZone, day: dayState }),
-      canAdd ? listBlockingOnDate({ date, tableIds, now, timeZone }) : new Map(),
-    ]);
     const bookings = isActive || isAdmin ? allBookings : allBookings.filter((b) => b.isOwn);
     const shown = isActive
       ? rows
       : isAdmin && !bookings.some((b) => b.onInactiveDay)
         ? []
         : rows.filter((t) => bookings.some((b) => b.tableId === t.id));
-    if (isAdmin) {
-      const ids = [...new Set(bookings.flatMap((b) => (b.memberId ? [b.memberId] : [])))];
-      const profiles = await listMemberProfiles(ids);
-      members = Object.fromEntries(
-        profiles.map((p) => [p.id, { ...p, createdAt: p.createdAt.toISOString() }]),
-      );
-    }
+    members = Object.fromEntries(
+      profiles.map((p) => [p.id, { ...p, createdAt: p.createdAt.toISOString() }]),
+    );
     tables = shown.map((t) => ({
       ...t,
       gaps:
@@ -168,7 +173,7 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
         date,
         canAdd: isActive && canChangeDay(date, today, bookingWindowDays),
         dates: upcomingActive,
-        bookers: isActive ? await listBookerOptions() : [],
+        bookers,
         rules: { slotStepMinutes, minBookingMinutes },
       }
     : null;

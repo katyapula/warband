@@ -40,6 +40,16 @@ _Last updated: 2026-12-05_
   Expired = Протерміновано, polite «ви»). Not yet checked by signing in
   as a member or admin in a browser. The app icon and social card PNG still
   show the English tagline.
+- **Speed** (2026-12-05): on `perf-loading-caching` (from
+  `slice-11-month-calendar`, uncommitted): loading skeleton, day view in two
+  query rounds, tagged caches for settings/club days/tables (see
+  `ARCHITECTURE.md` → "Caching"). Visitor home 0.40 s → 0.15 s against a
+  local production build. Not yet checked signed in as admin (admin
+  actions must refresh the cached data at once). Day switching: `DayLink`
+  prefetches a day on hover/focus/touch and shows a pending pulse (dims the
+  day panel); `staleTimes` 30 s keeps visited days. Not yet checked in a
+  browser. Next ideas: antd bundle
+  (~600 kB first load on `/`), the async header blocking first paint.
 - **Releasing a schema change:** Vercel doesn't run migrations. Run
   `prisma migrate deploy` against the production database before (or
   right as) the code that needs it reaches `main`.

@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma";
 import { prisma } from "@/shared/lib/prisma";
 import { roleOnSignIn, type Role } from "@/shared/lib/auth/roles";
+import { utcRangeOfDate } from "@/shared/lib/time";
 import {
   FULL_NAME_MAX,
   sameUsername,
@@ -46,10 +47,22 @@ export function listMembers(): Promise<MemberRow[]> {
   });
 }
 
-/** Admins only: full profiles (with admin notes) of the given members. */
-export function listMemberProfiles(ids: string[]): Promise<MemberRow[]> {
-  if (ids.length === 0) return Promise.resolve([]);
-  return prisma.user.findMany({ where: { id: { in: ids } }, select: rowSelect });
+/**
+ * Admins only: full profiles of members with any booking (any status) on the
+ * given tables that starts on a club-local date. The same members the admin
+ * day view lists, fetched alongside its bookings instead of after them.
+ */
+export function listMemberProfilesBookedOn(p: {
+  date: string;
+  tableIds: string[];
+  timeZone: string;
+}): Promise<MemberRow[]> {
+  if (p.tableIds.length === 0) return Promise.resolve([]);
+  const { start, end } = utcRangeOfDate(p.date, p.timeZone);
+  return prisma.user.findMany({
+    where: { bookings: { some: { tableId: { in: p.tableIds }, startsAt: { gte: start, lt: end } } } },
+    select: rowSelect,
+  });
 }
 
 /** Admin booker autocomplete: every member's id, username and full name. */

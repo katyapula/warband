@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { parseClubInfo, validateWorkingHours, type ClubInfo } from "@/entities/club/model";
-import { updateClubInfo, updateDefaultHours } from "@/entities/club/repository";
+import { CLUB_SETTINGS_TAG, updateClubInfo, updateDefaultHours } from "@/entities/club/repository";
 import { getConfig } from "@/shared/config";
 import { AuthError, requireAdmin } from "@/shared/lib/auth/session";
 
@@ -29,6 +29,7 @@ export async function updateClubInfoAction(raw: unknown): Promise<ClubInfoResult
     return { ok: false, error: "Перевірте виділені поля.", fieldErrors: parsed.fieldErrors };
 
   await updateClubInfo(parsed.data);
+  revalidateTag(CLUB_SETTINGS_TAG);
   revalidatePath("/admin/settings");
   revalidatePath("/about");
   revalidatePath("/");
@@ -44,6 +45,8 @@ export async function updateDefaultHoursAction(raw: unknown): Promise<DefaultHou
   if (!result.ok) return result;
 
   await updateDefaultHours(result.data);
+  revalidateTag(CLUB_SETTINGS_TAG);
   revalidatePath("/admin/settings");
+  revalidatePath("/"); // admin day controls prefill inactive days with the default hours
   return { ok: true };
 }

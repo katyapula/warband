@@ -1,10 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { canChangeDay } from "@/entities/club/calendar";
 import { validateWorkingHours, type WorkingHours } from "@/entities/club/model";
 import {
   activateClubDay,
+  CLUB_DAYS_TAG,
   deactivateClubDay,
   updateClubDayHours,
 } from "@/entities/club/repository";
@@ -50,6 +51,7 @@ export async function activateDayAction(input: DayInput): Promise<ClubDayResult>
   if (!h.ok) return h;
 
   await activateClubDay(day.date, h.data);
+  revalidateTag(CLUB_DAYS_TAG);
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -83,6 +85,7 @@ export async function updateDayHoursAction(input: DayInput): Promise<ClubDayResu
 
   if (!(await updateClubDayHours(day.date, h.data)))
     return { ok: false, error: "Цей день уже неактивний. Оновіть сторінку." };
+  revalidateTag(CLUB_DAYS_TAG);
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -94,6 +97,7 @@ export async function deactivateDayAction(input: { date?: unknown }): Promise<Cl
 
   if (!(await deactivateClubDay(day.date)))
     return { ok: false, error: "Цей день уже неактивний. Оновіть сторінку." };
+  revalidateTag(CLUB_DAYS_TAG);
   revalidatePath("/", "layout");
   return { ok: true };
 }
