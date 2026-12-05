@@ -93,6 +93,20 @@ exclusion constraint (see `DOMAIN.md` → "Preventing double booking").
   Google name, made unique ignoring case); apply `ADMIN_EMAILS`.
 - Members may only cancel bookings where `userId = session.user.id`.
 
+### Caching
+
+- Pages render on every request (they read the session). The database is
+  in `us-east-1`, so each sequential query costs a round trip: keep a page's
+  queries in as few `Promise.all` rounds as possible (the day view uses two).
+- Viewer-independent, rarely changed reads are cached across requests with
+  `unstable_cache` and a tag: `getClubSettings` (`club-settings`),
+  `listClubDays` (`club-days`), `listActiveTables` (`tables`). Every action
+  that writes one of them calls `revalidateTag` with its tag. Booking writes
+  never read the cache: `lockAndCheck` reads the table and club day inside
+  its transaction.
+- Never cache bookings, members or anything shaped per viewer.
+- `app/loading.tsx` shows a skeleton while any page loads.
+
 ### Data visibility
 
 - Day query for visitors returns only table + time ranges.

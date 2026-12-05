@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DayLink } from "./DayLink";
 import { formatDate } from "@/shared/lib/time";
 import { Arrow, TodayLink } from "./DayStrip";
 import { DayCellMarks, dayHref, dayLabel, dayState, type DayMarks } from "./dayMarks";
@@ -66,7 +66,7 @@ export function MonthCalendar({
                 return (
                   <td key={date}>
                     {viewable ? (
-                      <Link
+                      <DayLink
                         href={dayHref(date)}
                         aria-label={label}
                         aria-current={date === selected ? "date" : undefined}
@@ -74,7 +74,7 @@ export function MonthCalendar({
                         {...state}
                       >
                         {content}
-                      </Link>
+                      </DayLink>
                     ) : (
                       <span aria-label={label} className="wb-day wb-cal-day" {...state}>
                         {content}

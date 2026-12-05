@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/shared/lib/prisma";
 import type { TableInput } from "./model";
 
@@ -36,11 +37,20 @@ export async function setTableActive(id: string, isActive: boolean): Promise<Tab
   return count ? prisma.table.findUnique({ where: { id }, select }) : null;
 }
 
-/** Tables shown on the day view: active ones, by name. */
-export function listActiveTables(): Promise<{ id: string; name: string; description: string | null }[]> {
-  return prisma.table.findMany({
-    where: { isActive: true },
-    select: { id: true, name: true, description: true },
-    orderBy: { name: "asc" },
-  });
-}
+/** Cache tag for `listActiveTables`; table writes must `revalidateTag` it. */
+export const TABLES_TAG = "tables";
+
+/**
+ * Tables shown on the day view: active ones, by name. Cached. Booking writes
+ * lock and read the table row themselves, so they never see a stale copy.
+ */
+export const listActiveTables = unstable_cache(
+  (): Promise<{ id: string; name: string; description: string | null }[]> =>
+    prisma.table.findMany({
+      where: { isActive: true },
+      select: { id: true, name: true, description: true },
+      orderBy: { name: "asc" },
+    }),
+  ["active-tables"],
+  { tags: [TABLES_TAG] },
+);

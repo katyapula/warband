@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { DayLink } from "./DayLink";
 import { formatDate } from "@/shared/lib/time";
 import { DayCellMarks, dayHref, dayLabel, dayState, type DayMarks } from "./dayMarks";
 
@@ -48,7 +48,7 @@ export function DayStrip({
             return (
               <li key={date}>
                 {viewable ? (
-                  <Link
+                  <DayLink
                     href={dayHref(date)}
                     aria-label={label}
                     aria-current={date === selected ? "date" : undefined}
@@ -56,7 +56,7 @@ export function DayStrip({
                     {...state}
                   >
                     {content}
-                  </Link>
+                  </DayLink>
                 ) : (
                   <span aria-label={label} className="wb-day" {...state}>
                     {content}
@@ -79,18 +79,18 @@ export function TodayLink({ selected, today }: { selected: string; today: string
       Сьогодні
     </span>
   ) : (
-    <Link href={dayHref(today)} className="wb-strip-today">
+    <DayLink href={dayHref(today)} className="wb-strip-today">
       Сьогодні
-    </Link>
+    </DayLink>
   );
 }
 
 /** ‹ or › to `target`; inert at the edge of the range. */
 export function Arrow({ target, label, glyph }: { target: string | null; label: string; glyph: string }) {
   return target ? (
-    <Link href={dayHref(target)} aria-label={label} className="wb-strip-arrow">
+    <DayLink href={dayHref(target)} aria-label={label} className="wb-strip-arrow">
       {glyph}
-    </Link>
+    </DayLink>
   ) : (
     <span aria-hidden className="wb-strip-arrow" data-disabled>
       {glyph}

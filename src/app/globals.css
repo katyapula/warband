@@ -477,3 +477,31 @@ a.wb-strip-today:focus-visible {
 .wb-admin-card-text {
   color: var(--wb-muted);
 }
+
+/* Day switch in flight (DayLink): pulse the clicked day, dim the old day. */
+.wb-day-pending {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--wb-accent);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: wb-pending-pulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes wb-pending-pulse {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+.wb-home-day {
+  transition: opacity 0.15s ease;
+}
+.wb-home:has([data-day-pending]) .wb-home-day {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wb-day-pending { animation: none; }
+  .wb-home-day { transition: none; }
+}
+.wb-strip-arrow,
+.wb-strip-today {
+  position: relative;
+}

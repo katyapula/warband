@@ -1,11 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { parseTableInput, sameTableName, type TableInput } from "@/entities/table/model";
 import {
   createTable,
   findTableNames,
   setTableActive,
+  TABLES_TAG,
   updateTable,
 } from "@/entities/table/repository";
 import { AuthError, requireAdmin } from "@/shared/lib/auth/session";
@@ -45,6 +46,7 @@ async function validate(
 }
 
 function refresh() {
+  revalidateTag(TABLES_TAG);
   revalidatePath("/admin/tables");
   revalidatePath("/");
 }
