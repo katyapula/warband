@@ -38,7 +38,7 @@ src/
   features/            # User actions (UI + server action)
     manage-club-days/  # activate / deactivate / edit hours
     booking-form/      # create (member + admin) and admin edit modal
-    cancel-booking/
+    delete-booking/    # members their own, admins any (no Cancel)
     review-booking/    # approve / admin comment
     booker-search/     # member autocomplete
     edit-profile/
@@ -91,7 +91,7 @@ exclusion constraint (see `DOMAIN.md` → "Preventing double booking").
   call `requireAdmin()` (returns an error), both checking the DB role.
 - Sign-in callback: find user by email or create one (username from the
   Google name, made unique ignoring case); apply `ADMIN_EMAILS`.
-- Members may only cancel bookings where `userId = session.user.id`.
+- Members may only delete bookings where `userId = session.user.id`.
 
 ### Caching
 

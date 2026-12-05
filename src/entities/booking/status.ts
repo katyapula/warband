@@ -48,10 +48,13 @@ export function initialStatus(actor: Actor): StoredStatus {
   return actor.isAdmin ? "APPROVED" : "PENDING";
 }
 
-/** Owner or admin, pending/approved, before it starts. Walk-in bookings: admins only. */
-export function canCancel(b: OwnedBooking, actor: Actor, now: Date): boolean {
-  const mayAct = actor.isAdmin || (b.userId !== null && b.userId === actor.id);
-  return mayAct && isOpen(b) && !hasStarted(b, now);
+/**
+ * Delete (for good; there is no Cancel): admins any booking, in any state, at
+ * any time; members their own pending/approved booking before it starts.
+ */
+export function canDelete(b: OwnedBooking, actor: Actor, now: Date): boolean {
+  if (actor.isAdmin) return true;
+  return b.userId !== null && b.userId === actor.id && isOpen(b) && !hasStarted(b, now);
 }
 
 /** Admins only (members cancel and book again), pending/approved, before it starts. */
@@ -59,7 +62,7 @@ export function canEdit(b: TimedBooking, actor: Actor, now: Date): boolean {
   return actor.isAdmin && isOpen(b) && !hasStarted(b, now);
 }
 
-/** Approve: admins only, pending and not expired. (Declining is Cancel.) */
+/** Approve: admins only, pending and not expired. (Declining is Delete.) */
 export function canApprove(b: TimedBooking, actor: Actor, now: Date): boolean {
   return actor.isAdmin && b.status === "PENDING" && !isExpired(b, now);
 }

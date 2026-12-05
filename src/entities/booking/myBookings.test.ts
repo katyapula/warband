@@ -52,19 +52,19 @@ describe("shapeMyBookings", () => {
       status: "CANCELLED",
       note: "40k",
       adminComment: "Tournament that day",
-      canCancel: false,
+      canDelete: false,
     });
     expect(past[0]!.status).toBe("COMPLETED");
   });
 
-  it("allows Cancel on pending/approved bookings that haven't started", () => {
+  it("allows Delete on pending/approved bookings that haven't started", () => {
     const rows = [
       row({ id: "pending", status: "PENDING" }),
       row({ id: "started", startsAt: at("2026-11-20", 14), endsAt: at("2026-11-20", 16) }),
       row({ id: "cancelled", status: "CANCELLED" }),
     ];
     const { upcoming } = shapeMyBookings(rows, active, me, now, KYIV);
-    expect(upcoming.filter((b) => b.canCancel).map((b) => b.id)).toEqual(["pending"]);
+    expect(upcoming.filter((b) => b.canDelete).map((b) => b.id)).toEqual(["pending"]);
   });
 
   it("flags blocking bookings on a day that isn't active", () => {

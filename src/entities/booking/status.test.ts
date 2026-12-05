@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  canCancel,
+  canDelete,
   canEdit,
   canApprove,
   displayStatus,
@@ -93,19 +93,23 @@ describe("initialStatus", () => {
   });
 });
 
-describe("canCancel", () => {
-  it("lets the owner or an admin cancel a pending/approved booking before it starts", () => {
-    expect(canCancel(booking("PENDING"), member, before)).toBe(true);
-    expect(canCancel(booking("APPROVED"), member, before)).toBe(true);
-    expect(canCancel(booking("APPROVED"), admin, before)).toBe(true);
+describe("canDelete", () => {
+  it("lets the owner delete their pending/approved booking before it starts", () => {
+    expect(canDelete(booking("PENDING"), member, before)).toBe(true);
+    expect(canDelete(booking("APPROVED"), member, before)).toBe(true);
   });
 
-  it("refuses other members, walk-in bookings for members, started and final bookings", () => {
-    expect(canCancel(booking("APPROVED"), otherMember, before)).toBe(false);
-    expect(canCancel(booking("APPROVED", null), member, before)).toBe(false);
-    expect(canCancel(booking("APPROVED", null), admin, before)).toBe(true);
-    expect(canCancel(booking("APPROVED"), admin, during)).toBe(false);
-    expect(canCancel(booking("CANCELLED"), member, before)).toBe(false);
+  it("refuses other members, walk-ins, started and cancelled bookings for members", () => {
+    expect(canDelete(booking("APPROVED"), otherMember, before)).toBe(false);
+    expect(canDelete(booking("APPROVED", null), member, before)).toBe(false);
+    expect(canDelete(booking("APPROVED"), member, during)).toBe(false);
+    expect(canDelete(booking("CANCELLED"), member, before)).toBe(false);
+  });
+
+  it("lets admins delete any booking, in any state, at any time", () => {
+    for (const status of ["PENDING", "APPROVED", "CANCELLED"] as const)
+      for (const now of [before, during, after]) expect(canDelete(booking(status), admin, now)).toBe(true);
+    expect(canDelete(booking("APPROVED", null), admin, before)).toBe(true); // walk-in
   });
 });
 

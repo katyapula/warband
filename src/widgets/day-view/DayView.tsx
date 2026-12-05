@@ -103,7 +103,7 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
 
   // Round 2: every remaining query at once.
   const [ownDates, pendingCounts, blockingShown, counted, allBookings, blocking, profiles, bookers] = await Promise.all([
-    member && !isAdmin
+    member // admins too: an admin can book for themselves
       ? listOwnBookingDates({ userId: member.id, first, last, now, timeZone })
       : new Set<string>(),
     isAdmin ? listPendingCounts({ first, last, now, timeZone }) : new Map<string, number>(),
@@ -161,7 +161,7 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
           note: b.note,
           walkInContact: b.walkInContact,
           adminComment: b.adminComment,
-          canCancel: b.canCancel,
+          canDelete: b.canDelete,
           canApprove: b.canApprove,
           canEdit: b.canEdit,
           onInactiveDay: b.onInactiveDay,
@@ -174,6 +174,7 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
         canAdd: isActive && canChangeDay(date, today, bookingWindowDays),
         dates: upcomingActive,
         bookers,
+        selfId: member!.id, // isAdmin implies a member
         rules: { slotStepMinutes, minBookingMinutes },
       }
     : null;
@@ -269,8 +270,8 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
           {!isActive && tables.length > 0 && (
             <p role="note" style={warning}>
               {isAdmin
-                ? "⚠ Цей день неактивний, але має бронювання. Перенесіть їх (Редагувати), скасуйте або залиште коментар адміністратора."
-                : "⚠ Клуб закрив цей день уже після того, як ви забронювали. Адміністратор із цим розбереться; ви також можете скасувати бронювання."}
+                ? "⚠ Цей день неактивний, але має бронювання. Перенесіть їх (Редагувати), видаліть або залиште коментар адміністратора."
+                : "⚠ Клуб закрив цей день уже після того, як ви забронювали. Адміністратор із цим розбереться; ви також можете видалити бронювання."}
             </p>
           )}
           {(isActive || tables.length > 0) && (

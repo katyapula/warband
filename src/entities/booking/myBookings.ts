@@ -2,7 +2,7 @@
 // derived statuses and the On inactive day flag. Pure.
 import { dateInZone, timeRangeInZone } from "@/shared/lib/time";
 import {
-  canCancel,
+  canDelete,
   displayStatus,
   isOnInactiveDay,
   type Actor,
@@ -32,7 +32,7 @@ export type MyBooking = {
   note: string | null;
   adminComment: string | null;
   onInactiveDay: boolean;
-  canCancel: boolean;
+  canDelete: boolean;
 };
 
 /**
@@ -61,7 +61,7 @@ export function shapeMyBookings(
           note: b.note,
           adminComment: b.adminComment,
           onInactiveDay: !(now >= b.endsAt) && isOnInactiveDay(b, days.get(date) ?? null, now),
-          canCancel: canCancel(b, actor, now),
+          canDelete: canDelete(b, actor, now),
         } satisfies MyBooking,
       };
     });

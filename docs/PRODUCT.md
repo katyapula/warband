@@ -13,8 +13,8 @@ details.
 | Role    | Who                       | Can do                                                                 |
 | ------- | ------------------------- | ---------------------------------------------------------------------- |
 | Visitor | Not signed in             | See club info and booked times on active days (no names, no actions)   |
-| Member  | Signed in with Google     | Everything a visitor can + see bookers' usernames; create and cancel own bookings; edit own profile |
-| Admin   | Member with the admin role | Everything a member can + activate/deactivate days, approve/edit/cancel any booking, book for anyone, manage members, tables and club settings, browse past days |
+| Member  | Signed in with Google     | Everything a visitor can + see bookers' usernames; create and delete own bookings; edit own profile |
+| Admin   | Member with the admin role | Everything a member can + activate/deactivate days, approve/edit/delete any booking, book for anyone, manage members, tables and club settings, browse past days |
 
 ## Scope (v1)
 
@@ -36,10 +36,10 @@ details.
 - Changing hours or deactivating a day never changes bookings:
   - Narrowing a day's hours shows a confirmation listing the bookings that
     fall outside the new hours. They stay as they are; the admin decides
-    whether to edit or cancel them.
+    whether to edit or delete them.
   - Bookings on a day that was deactivated are flagged **⚠ On inactive
     day** (shown to admins and the booker) and counted in **Needs
-    attention** until an admin cancels or moves each one.
+    attention** until an admin deletes or moves each one.
 
 ### Day view (Home)
 
@@ -61,9 +61,9 @@ details.
     apart without relying on colour. Inactive days are muted, no count.
   - Past days (admins): the count includes every booking that wasn't
     cancelled, so admins see how busy the day was.
-  - Members' own-booking days are highlighted: green tint and border
-    plus a folded corner (a shape, not colour alone). Admins also
-    see a pending-count badge and ⚠ on inactive days that still have
+  - Days with the viewer's own bookings (members and admins) are
+    highlighted: green tint and border plus a folded corner (a shape, not
+    colour alone). Admins also see a pending-count badge and ⚠ on inactive days that still have
     bookings.
 - Without `date`, members and visitors land on the first active day from
   today; admins land on today. If no day is active, show today with a "no
@@ -85,8 +85,8 @@ details.
   admin comment.
 - **Add** on each table that has a free gap of at least the minimum
   duration → booking modal for that table and day.
-- **Cancel** on own pending/approved bookings until they start, with a
-  confirmation. To change a booking, a member cancels it and books again.
+- **Delete** on own pending/approved bookings until they start, with a
+  confirmation modal. To change a booking, a member deletes it and books again.
 - Inactive day: the "chilling" message, plus the member's own bookings on
   that day (if the day was deactivated after they booked).
 
@@ -95,9 +95,10 @@ details.
   day; **Edit hours** and **Deactivate** on an active day.
 - Each table: **Add**.
 - Each booking row: **Approve** (pending only), **Edit** (its modal holds
-  the admin comment), **Cancel** (with an optional admin comment; also how
-  an admin declines a pending booking), and **Comment** where Edit isn't
-  offered (past, cancelled, expired, completed). Flagged bookings show ⚠.
+  the admin comment), **Comment** where Edit isn't offered (past,
+  cancelled, expired, completed), and **Delete** on every booking (with a
+  confirmation modal; also how an admin declines a pending booking).
+  Flagged bookings show ⚠.
 - An inactive day that still has bookings shows its tables and bookings to
   admins so they can deal with them.
 - Past days are read-only, apart from the admin comment.
@@ -123,6 +124,9 @@ details.
 
 ### Booking modal (admin Add / Edit)
 
+- Add starts with a switcher: **Для іншого** (default; the Booker field
+  below) or **Для себе** (no Booker field; the booking is the admin's own,
+  approved at once). Edit has no switcher.
 - **Booker** field with autocomplete over members (username, full name).
   Picking a member links the booking to them.
 - Typing a name that isn't a member makes a **walk-in booking** (name +
@@ -135,24 +139,27 @@ details.
 ```
 PENDING ──approve──▶ APPROVED
    │                    │
-   └──cancel──▶ CANCELLED ◀──cancel──┘
+   └──delete──▶ (gone) ◀──delete──┘
 ```
 
-- Members can cancel their own `PENDING`/`APPROVED` bookings until they
+- There is no Cancel (dropped 2026-12-05): **Delete** removes a booking
+  for good, with a confirmation modal. Nothing is kept, so a deleted
+  booking also disappears from the booker's My bookings.
+- Members can delete their own `PENDING`/`APPROVED` bookings until they
   start. Members can't edit bookings.
-- Admins can approve `PENDING`, and edit or cancel any
-  `PENDING`/`APPROVED` booking until it starts. There is no separate
-  reject: an admin declines a pending booking by cancelling it, with an
-  admin comment saying why. Admin edits keep the status.
+- Admins can approve `PENDING`, edit any `PENDING`/`APPROVED` booking
+  until it starts, and delete any booking in any state at any time. There
+  is no separate reject: an admin declines a pending booking by deleting
+  it (the member isn't told why). Admin edits keep the status.
   The member of a booking can't be changed by an edit.
-- `CANCELLED` bookings free the table. Bookings are never
-  deleted.
+- `CANCELLED` remains only for bookings cancelled before 2026-12-05;
+  nothing sets it now.
 - Two statuses are derived from time, not set by anyone
   ([ADR 0001](./adr/0001-derived-completed-and-expired-statuses.md)):
   - **Expired**: still pending when its start time arrives. Stops blocking.
   - **Completed**: approved and its end time has passed.
 - **Admin comment**: one free-text comment per booking, which admins can
-  set at any time (when cancelling, editing, explaining a
+  set at any time (when editing, explaining a
   conflict…). Visible to the booker and admins only. No change history.
 - Completed, expired and cancelled bookings are read-only.
 
@@ -218,7 +225,7 @@ PENDING ──approve──▶ APPROVED
 | Home (day view)  | All     | Month calendar (day strip on narrow screens) + tables and bookings for the selected day; role-specific actions |
 | About            | All     | Club description and location                              |
 | Sign-in          | All     | Google sign-in                                             |
-| My bookings      | Member  | Own upcoming and past bookings with status and admin comment; cancel |
+| My bookings      | Member  | Own upcoming and past bookings with status and admin comment; delete |
 | Profile          | Member  | Edit own profile                                           |
 | Admin: members   | Admin   | List/search members, edit profiles, change roles           |
 | Admin: tables    | Admin   | Create/edit/deactivate tables                              |
