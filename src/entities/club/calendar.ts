@@ -56,3 +56,43 @@ const minDate = (a: string, b: string) => (b < a ? b : a);
 export function canChangeDay(date: string, today: string, windowDays: number): boolean {
   return isIsoDate(date) && date >= today && date <= addDays(today, windowDays);
 }
+
+/** First and last date of the month holding `date`. */
+export function monthOf(date: string): { first: string; last: string } {
+  const [y, m] = date.split("-").map(Number) as [number, number];
+  const first = `${date.slice(0, 7)}-01`;
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { first, last: `${date.slice(0, 7)}-${String(days).padStart(2, "0")}` };
+}
+
+/** The month holding `date` as Monday-first weeks; days of other months are null. */
+export function monthGrid(date: string): (string | null)[][] {
+  const { first, last } = monthOf(date);
+  const weeks: (string | null)[][] = [];
+  for (let monday = weekOf(first)[0]!; monday <= last; monday = addDays(monday, 7)) {
+    weeks.push(weekOf(monday).map((d) => (d >= first && d <= last ? d : null)));
+  }
+  return weeks;
+}
+
+/** The same day of the month `months` away, clamped to that month's length. */
+function shiftMonth(date: string, months: number): string {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  const target = new Date(Date.UTC(y, m - 1 + months, 1));
+  const { last } = monthOf(target.toISOString().slice(0, 10));
+  const day = Math.min(d, Number(last.slice(8)));
+  return `${last.slice(0, 8)}${String(day).padStart(2, "0")}`;
+}
+
+/**
+ * Targets of the month calendar's ‹ ›: the same day a month back / forward,
+ * clamped into the range; null when that month is wholly outside it.
+ */
+export function monthNav(selected: string, range: DayRange): { prev: string | null; next: string | null } {
+  const back = shiftMonth(selected, -1);
+  const forward = shiftMonth(selected, 1);
+  const prev =
+    range.first !== null && monthOf(back).last < range.first ? null : maxDate(back, range.first);
+  const next = monthOf(forward).first > range.last ? null : minDate(forward, range.last);
+  return { prev, next };
+}

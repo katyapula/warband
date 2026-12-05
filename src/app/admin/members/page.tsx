@@ -4,7 +4,7 @@ import { getConfig } from "@/shared/config";
 import { requireAdminPage } from "@/shared/lib/auth/session";
 import { roleChangeError } from "@/shared/lib/auth/roles";
 
-export const metadata = { title: "Members · Warband admin" };
+export const metadata = { title: "Учасники · Адміністрування Warband" };
 
 export default async function AdminMembersPage() {
   const admin = await requireAdminPage("/admin/members");

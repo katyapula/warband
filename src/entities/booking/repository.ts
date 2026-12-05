@@ -6,6 +6,7 @@ import { dateInZone, isIsoDate, timeRangeInZone, utcRangeOfDate } from "@/shared
 import { shapeDayBookings, type DayBooking, type Viewer } from "./dayView";
 import { shapeMyBookings, type MyBooking } from "./myBookings";
 import { attentionSummary, pendingCountsByDate } from "./attention";
+import type { CountedBooking } from "./busy";
 import { outsideHours } from "./conflicts";
 import type { WriteErrorCode } from "./messages";
 import { freeGaps, type Gap } from "./gaps";
@@ -402,6 +403,20 @@ export function listBlockingInRange(p: {
   });
 }
 
+/** Bookings that weren't cancelled, starting from `first` to `last`: input to `busyByDate`. */
+export function listCountedBookings(p: { first: string; last: string; timeZone: string }): Promise<CountedBooking[]> {
+  return prisma.booking.findMany({
+    where: {
+      status: { not: "CANCELLED" },
+      startsAt: {
+        gte: utcRangeOfDate(p.first, p.timeZone).start,
+        lt: utcRangeOfDate(p.last, p.timeZone).end,
+      },
+    },
+    select: { tableId: true, status: true, startsAt: true, endsAt: true },
+  });
+}
+
 export type HoursConflict = { id: string; tableName: string; time: string; booker: string };
 
 /** Blocking bookings on a date that new working hours would leave outside (Edit hours confirmation). */
@@ -428,6 +443,6 @@ export async function listHoursConflicts(p: {
     id: b.id,
     tableName: b.table.name,
     time: timeRangeInZone(b.startsAt, b.endsAt, p.timeZone),
-    booker: b.user?.username ?? b.walkInName ?? "Walk-in",
+    booker: b.user?.username ?? b.walkInName ?? "Гість",
   }));
 }

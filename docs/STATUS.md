@@ -4,7 +4,7 @@ The hand-off note between sessions. Read it at the start of a session; update
 it at the end of one (or whenever a slice changes state). Keep it short:
 what's true *now* and what to do next. History lives in git.
 
-_Last updated: 2026-11-16_
+_Last updated: 2026-12-05_
 
 ## Now
 
@@ -27,6 +27,19 @@ _Last updated: 2026-11-16_
   of brown (fixes the light flash), plus outlined "Booked" timeline
   segments, unique mask ids and a11y nits. Next: check it on production;
   the app icon and social card still use the old look.
+- **Slice 11, month calendar** (2026-12-05): in progress on
+  `slice-11-month-calendar`. The club is moving off its Google Sheet
+  (tables × dates, whole-day names); the admin asked for a month view.
+  Design agreed in `PRODUCT.md` → "Day view (Home)" and `PLAN.md` →
+  "After v1".
+- **Ukrainian UI** (2026-12-05): all on-screen text is now Ukrainian,
+  on `slice-11-month-calendar`. No i18n library: text is in
+  place. Dates via `formatDate` (uk-UA), plurals via
+  `shared/lib/plural`, antd `uk_UA` locale, `<html lang="uk">`. Terms in
+  `GLOSSARY.md` → "Ukrainian UI terms" (walk-in = Гість, Full = Зайнято,
+  Expired = Протерміновано, polite «ви»). Not yet checked by signing in
+  as a member or admin in a browser. The app icon and social card PNG still
+  show the English tagline.
 - **Releasing a schema change:** Vercel doesn't run migrations. Run
   `prisma migrate deploy` against the production database before (or
   right as) the code that needs it reaches `main`.
@@ -48,6 +61,7 @@ Full scope per slice: [`PLAN.md`](./PLAN.md).
 | 8  | Admin review                | Done        |
 | 9  | Admin booking & edit        | Done        |
 | 10 | Conflicts                   | Done        |
+| 11 | Month calendar              | In progress |
 
 ## Loose ends
 
@@ -86,15 +100,20 @@ Full scope per slice: [`PLAN.md`](./PLAN.md).
 Bugs and wishes from the club admin, copied in from chat. Triage each into a
 slice, a "Next version ideas" entry in `PRODUCT.md`, or drop it.
 
-_None yet._
+- **Month view** (2026-12-05, from the admin): see the month at a glance,
+  as in the sheet. → Slice 11 (month calendar + busy count, not the
+  sheet's grid).
+- **Switch from the Google Sheet:** plan the cutover (freeze the sheet,
+  re-enter future bookings, members sign in first). Not started.
 
 ## Working a slice
 
 1. Read this file, then the slice's row in `PLAN.md`.
    Read `PRODUCT.md` / `DOMAIN.md` sections only as the slice needs them.
-2. Branch `slice-<N>-<slug>` from `v1`; mark the slice In progress below.
+2. Branch `slice-<N>-<slug>` from `main` (`v1` for slices 0–10); mark
+   the slice In progress above.
 3. Build schema → logic (test-first for rules) → UI.
 4. Done when `npm run check` passes, it works on the Vercel preview, and
-   the PR (`Slice <N>: <summary>`) is merged into `v1`.
+   the PR (`Slice <N>: <summary>`) is merged into `main`.
 5. Update docs if a decision changed; update **Now**, **Slices** and
    **Loose ends** here.

@@ -1,9 +1,10 @@
 "use client";
 
-import { Avatar, Button, Flex } from "antd";
+import { Button, Flex } from "antd";
 import Link from "next/link";
 import { signIn, signOut } from "next-auth/react";
 import { brand } from "@/shared/ui/theme";
+import { UserAvatar } from "@/shared/ui/UserAvatar";
 
 export type AuthMember = { username: string; image: string | null };
 
@@ -12,7 +13,7 @@ export function AuthButton({ member, tone = "light" }: { member: AuthMember | nu
   if (!member) {
     return (
       <Button type="primary" onClick={() => signIn("google")}>
-        Sign in with Google
+        Увійти через Google
       </Button>
     );
   }
@@ -22,13 +23,11 @@ export function AuthButton({ member, tone = "light" }: { member: AuthMember | nu
     <Flex align="center" gap={8} wrap>
       <Link
         href="/profile"
-        aria-label={`Your profile (${member.username})`}
+        aria-label={`Ваш профіль (${member.username})`}
         style={{ color: dark ? brand.onBar : brand.text }}
       >
         <Flex align="center" gap={8}>
-          <Avatar src={member.image ?? undefined} alt="" style={{ background: brand.primary, color: brand.onPrimary }}>
-            {member.username[0]}
-          </Avatar>
+          <UserAvatar name={member.username} image={member.image} />
           <span>{member.username}</span>
         </Flex>
       </Link>
@@ -36,10 +35,10 @@ export function AuthButton({ member, tone = "light" }: { member: AuthMember | nu
         // antd's ghost button takes its color from colorBgContainer, which is
         // near-black in dark mode; the bar has its own tokens (globals.css).
         <button type="button" className="wb-bar-button" onClick={() => signOut({ callbackUrl: "/" })}>
-          Sign out
+          Вийти
         </button>
       ) : (
-        <Button onClick={() => signOut({ callbackUrl: "/" })}>Sign out</Button>
+        <Button onClick={() => signOut({ callbackUrl: "/" })}>Вийти</Button>
       )}
     </Flex>
   );

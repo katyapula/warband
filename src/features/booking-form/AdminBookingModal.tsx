@@ -39,7 +39,7 @@ export type EditableBooking = {
 
 export type AdminBookingTarget = { mode: "add"; tableId: string; date: string } | { mode: "edit"; booking: EditableBooking };
 
-const timeLabel = (t: string) => (t === "24:00" ? "24:00 (midnight)" : t);
+const timeLabel = (t: string) => (t === "24:00" ? "24:00 (опівночі)" : t);
 const toOptions = (times: string[]) => times.map((t) => ({ value: t, label: timeLabel(t) }));
 const withValue = (times: string[], value: string | null) =>
   value && !times.includes(value) ? [value, ...times].sort() : times;
@@ -113,13 +113,13 @@ export function AdminBookingModal({
   const bookerMember = booker?.kind === "member" ? members.find((m) => m.id === booker.id) : undefined;
   const dateOptions = (editing && !dates.includes(editing.date) ? [editing.date, ...dates] : dates).map((d) => ({
     value: d,
-    label: `${formatDate(d, { weekday: "short", day: "numeric", month: "short" })}${dates.includes(d) ? "" : " (inactive)"}`,
+    label: `${formatDate(d, { weekday: "short", day: "numeric", month: "short" })}${dates.includes(d) ? "" : " (неактивний)"}`,
   }));
 
   function submit() {
     setErrors([]);
-    if (!startTime || !endTime) return setErrors(["Pick a start and an end time."]);
-    if (!editing && !booker) return setErrors(["Enter who the booking is for."]);
+    if (!startTime || !endTime) return setErrors(["Оберіть час початку й завершення."]);
+    if (!editing && !booker) return setErrors(["Вкажіть, для кого бронювання."]);
     startSaving(async () => {
       const slot = { tableId, date, startTime, endTime, note, adminComment };
       let result: BookingFormResult;
@@ -133,7 +133,7 @@ export function AdminBookingModal({
         result = await adminCreateBookingAction({ ...slot, booker });
       }
       if (!result.ok) return setErrors(result.errors);
-      message.success(editing ? "Booking saved." : "Booked and approved.");
+      message.success(editing ? "Бронювання збережено." : "Заброньовано й підтверджено.");
       onClose();
       router.refresh();
     });
@@ -144,31 +144,31 @@ export function AdminBookingModal({
     <Modal
       open
       onCancel={onClose}
-      title={editing ? `Edit booking · ${editing.label}` : `Add booking${tableName ? ` · ${tableName}` : ""}`}
-      okText={editing ? "Save" : "Book"}
+      title={editing ? `Редагувати бронювання · ${editing.label}` : `Нове бронювання${tableName ? ` · ${tableName}` : ""}`}
+      okText={editing ? "Зберегти" : "Забронювати"}
       onOk={submit}
       okButtonProps={{ loading: saving }}
       cancelButtonProps={{ disabled: saving }}
     >
       <Form layout="vertical" component="div">
         {editing && !editing.isWalkIn ? (
-          <Form.Item label="Booker">
+          <Form.Item label="Для кого">
             <Typography.Text strong>{editing.label}</Typography.Text>{" "}
-            <Typography.Text type="secondary">(member; can&apos;t be changed)</Typography.Text>
+            <Typography.Text type="secondary">(учасник; змінити не можна)</Typography.Text>
           </Form.Item>
         ) : (
           <>
             <Form.Item
-              label={editing ? "Walk-in name" : "Booker"}
+              label={editing ? "Ім’я гостя" : "Для кого"}
               htmlFor="booker"
               extra={
                 editing
                   ? undefined
                   : bookerMember
-                    ? `Member: ${bookerMember.username}${bookerMember.fullName ? ` (${bookerMember.fullName})` : ""}`
+                    ? `Учасник: ${bookerMember.username}${bookerMember.fullName ? ` (${bookerMember.fullName})` : ""}`
                     : booker
-                      ? "Not a member: this makes a walk-in booking."
-                      : "Type a member's username or name, or a walk-in's name."
+                      ? "Не учасник: це буде бронювання для гостя."
+                      : "Введіть ім’я учасника або гостя."
               }
               style={{ marginBottom: 12 }}
             >
@@ -198,12 +198,12 @@ export function AdminBookingModal({
               )}
             </Form.Item>
             {(editing?.isWalkIn || booker?.kind === "walkIn") && (
-              <Form.Item label="Walk-in contact" htmlFor="walkin-contact" extra="Optional. Only admins see it." style={{ marginBottom: 12 }}>
+              <Form.Item label="Контакт гостя" htmlFor="walkin-contact" extra="Необов’язково. Бачать лише адміністратори." style={{ marginBottom: 12 }}>
                 <Input
                   id="walkin-contact"
                   value={contact}
                   maxLength={WALK_IN_CONTACT_MAX}
-                  placeholder="Phone, Telegram…"
+                  placeholder="Телефон, Telegram…"
                   onChange={(e) => setContact(e.target.value)}
                 />
               </Form.Item>
@@ -212,9 +212,9 @@ export function AdminBookingModal({
         )}
 
         <Flex gap={12} wrap>
-          <Form.Item label="Table" style={{ marginBottom: 12, minWidth: 160, flex: 1 }}>
+          <Form.Item label="Стіл" style={{ marginBottom: 12, minWidth: 160, flex: 1 }}>
             <Select
-              aria-label="Table"
+              aria-label="Стіл"
               value={tableId}
               options={tables.map((t) => ({ value: t.id, label: t.name }))}
               onChange={(t: string) => {
@@ -223,9 +223,9 @@ export function AdminBookingModal({
               }}
             />
           </Form.Item>
-          <Form.Item label="Date" style={{ marginBottom: 12, minWidth: 160, flex: 1 }}>
+          <Form.Item label="Дата" style={{ marginBottom: 12, minWidth: 160, flex: 1 }}>
             <Select
-              aria-label="Date"
+              aria-label="Дата"
               value={date}
               options={dateOptions}
               onChange={(d: string) => {
@@ -237,13 +237,13 @@ export function AdminBookingModal({
         </Flex>
 
         <Form.Item
-          label="Time"
+          label="Час"
           style={{ marginBottom: 12 }}
-          extra={hours ? `Open ${hours.openTime}–${hours.closeTime}` : availability && "This day isn't active: pick another date to move the booking."}
+          extra={hours ? `Відкрито ${hours.openTime}–${hours.closeTime}` : availability && "Цей день неактивний: оберіть іншу дату, щоб перенести бронювання."}
         >
           <Flex gap={12} align="center" wrap>
             <Select
-              aria-label="Start time"
+              aria-label="Час початку"
               style={{ width: 110 }}
               loading={loading}
               value={startTime}
@@ -256,7 +256,7 @@ export function AdminBookingModal({
             />
             <span aria-hidden>–</span>
             <Select
-              aria-label="End time"
+              aria-label="Час завершення"
               style={{ width: 160 }}
               loading={loading}
               value={endTime}
@@ -265,19 +265,19 @@ export function AdminBookingModal({
             />
             <Button
               disabled={!wholeDayFree}
-              title={wholeDayFree ? undefined : "Part of the day is already booked or has passed."}
+              title={wholeDayFree ? undefined : "Частину дня вже заброньовано або вона минула."}
               onClick={() => {
                 if (!hours) return;
                 setStartTime(hours.openTime);
                 setEndTime(hours.closeTime);
               }}
             >
-              Whole day
+              Увесь день
             </Button>
           </Flex>
         </Form.Item>
 
-        <Form.Item label="Note" htmlFor="admin-booking-note" style={{ marginBottom: 12 }}>
+        <Form.Item label="Нотатка" htmlFor="admin-booking-note" style={{ marginBottom: 12 }}>
           <Input.TextArea
             id="admin-booking-note"
             value={note}
@@ -286,7 +286,7 @@ export function AdminBookingModal({
             onChange={(e) => setNote(e.target.value)}
           />
         </Form.Item>
-        <Form.Item label="Admin comment" htmlFor="admin-booking-comment" extra="The booker and admins see it." style={{ marginBottom: 0 }}>
+        <Form.Item label="Коментар адміністратора" htmlFor="admin-booking-comment" extra="Бачать автор бронювання та адміністратори." style={{ marginBottom: 0 }}>
           <Input.TextArea
             id="admin-booking-comment"
             value={adminComment}

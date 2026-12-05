@@ -8,7 +8,7 @@ import { isAdmin, type Role } from "./roles";
 
 export class AuthError extends Error {
   constructor(public readonly reason: "unauthenticated" | "forbidden") {
-    super(reason === "unauthenticated" ? "Please sign in first." : "Admins only.");
+    super(reason === "unauthenticated" ? "Спочатку увійдіть." : "Лише для адміністраторів.");
   }
 }
 

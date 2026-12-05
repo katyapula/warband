@@ -25,13 +25,13 @@ export function ClubInfoForm({ info }: { info: ClubInfo }) {
         if (!applyFieldErrors(form, result.fieldErrors)) message.error(result.error);
         return;
       }
-      message.success("Club details saved.");
+      message.success("Дані клубу збережено.");
       router.refresh();
     });
   }
 
   return (
-    <Card title="Club details">
+    <Card title="Дані клубу">
       <Form
         form={form}
         layout="vertical"
@@ -41,19 +41,19 @@ export function ClubInfoForm({ info }: { info: ClubInfo }) {
       >
         <Form.Item
           name="name"
-          label="Name"
-          rules={[{ required: true, whitespace: true, message: "Name is required." }]}
+          label="Назва"
+          rules={[{ required: true, whitespace: true, message: "Вкажіть назву." }]}
         >
           <Input maxLength={CLUB_NAME_MAX} />
         </Form.Item>
-        <Form.Item name="location" label="Location" extra="Address or how to find the club.">
+        <Form.Item name="location" label="Адреса" extra="Адреса або як знайти клуб.">
           <Input maxLength={CLUB_LOCATION_MAX} />
         </Form.Item>
-        <Form.Item name="description" label="Description" extra="Shown on the About page.">
+        <Form.Item name="description" label="Опис" extra="Показується на сторінці «Про клуб».">
           <Input.TextArea maxLength={CLUB_DESCRIPTION_MAX} showCount autoSize={{ minRows: 3 }} />
         </Form.Item>
         <Button type="primary" htmlType="submit" loading={saving}>
-          Save details
+          Зберегти
         </Button>
       </Form>
     </Card>

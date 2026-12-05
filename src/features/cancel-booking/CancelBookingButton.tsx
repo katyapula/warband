@@ -13,10 +13,10 @@ export function CancelBookingButton({ bookingId, time }: { bookingId: string; ti
 
   return (
     <Popconfirm
-      title="Cancel this booking?"
-      description={`${time}. The table becomes free for others.`}
-      okText="Cancel booking"
-      cancelText="Keep it"
+      title="Скасувати це бронювання?"
+      description={`${time}. Стіл стане вільним для інших.`}
+      okText="Скасувати бронювання"
+      cancelText="Ні"
       okButtonProps={{ danger: true }}
       onConfirm={() =>
         startTransition(async () => {
@@ -25,13 +25,13 @@ export function CancelBookingButton({ bookingId, time }: { bookingId: string; ti
             message.error(result.error);
             return;
           }
-          message.success("Booking cancelled.");
+          message.success("Бронювання скасовано.");
           router.refresh();
         })
       }
     >
-      <Button size="small" danger loading={pending} aria-label={`Cancel booking ${time}`}>
-        Cancel
+      <Button size="small" danger loading={pending} aria-label={`Скасувати бронювання ${time}`}>
+        Скасувати
       </Button>
     </Popconfirm>
   );

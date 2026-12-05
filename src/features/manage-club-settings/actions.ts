@@ -26,7 +26,7 @@ export async function updateClubInfoAction(raw: unknown): Promise<ClubInfoResult
 
   const parsed = parseClubInfo(raw);
   if (!parsed.ok)
-    return { ok: false, error: "Check the highlighted fields.", fieldErrors: parsed.fieldErrors };
+    return { ok: false, error: "Перевірте виділені поля.", fieldErrors: parsed.fieldErrors };
 
   await updateClubInfo(parsed.data);
   revalidatePath("/admin/settings");

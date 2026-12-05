@@ -4,7 +4,7 @@ import { requireMemberPage } from "@/shared/lib/auth/session";
 import { isAdmin } from "@/shared/lib/auth/roles";
 import { MyBookingsList } from "@/widgets/my-bookings/MyBookingsList";
 
-export const metadata = { title: "My bookings · Warband" };
+export const metadata = { title: "Мої бронювання · Warband" };
 // Statuses are derived from the current time.
 export const dynamic = "force-dynamic";
 

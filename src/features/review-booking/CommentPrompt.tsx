@@ -12,6 +12,7 @@ export function CommentPrompt({
   title,
   description,
   okText,
+  cancelText,
   danger,
   initialComment,
   onSubmit,
@@ -20,6 +21,8 @@ export function CommentPrompt({
   title: string;
   description?: string;
   okText: string;
+  /** Dismiss button; the antd default ("Скасувати") clashes when the action is a cancel. */
+  cancelText?: string;
   danger?: boolean;
   initialComment: string | null;
   onSubmit: (comment: string) => Promise<{ ok: true } | { ok: false; error: string }>;
@@ -34,6 +37,7 @@ export function CommentPrompt({
       open
       title={title}
       okText={okText}
+      cancelText={cancelText}
       okButtonProps={{ danger, loading: pending }}
       cancelButtonProps={{ disabled: pending }}
       onCancel={onClose}
@@ -49,7 +53,7 @@ export function CommentPrompt({
       <Flex vertical gap={8}>
         {description && <Typography.Text>{description}</Typography.Text>}
         <label htmlFor="admin-comment">
-          <Typography.Text type="secondary">Admin comment (the booker sees it)</Typography.Text>
+          <Typography.Text type="secondary">Коментар адміністратора (його бачить автор бронювання)</Typography.Text>
         </label>
         <Input.TextArea
           id="admin-comment"

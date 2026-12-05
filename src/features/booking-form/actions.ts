@@ -46,7 +46,7 @@ const memberSchema = z.object({
   note: z
     .string()
     .trim()
-    .max(BOOKING_NOTE_MAX, `Keep the note under ${BOOKING_NOTE_MAX} characters.`)
+    .max(BOOKING_NOTE_MAX, `Нотатка: щонайбільше ${BOOKING_NOTE_MAX} символів.`)
     .nullish()
     .transform((n) => n || null),
 });

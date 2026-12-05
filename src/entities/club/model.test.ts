@@ -14,7 +14,7 @@ describe("parseClubInfo", () => {
   it("requires a name", () => {
     const r = parseClubInfo({ name: "   " });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.fieldErrors.name).toBe("Name is required.");
+    if (!r.ok) expect(r.fieldErrors.name).toBe("Вкажіть назву.");
   });
 });
 
@@ -28,17 +28,17 @@ describe("validateWorkingHours", () => {
   });
 
   it.each([
-    [{ openTime: null, closeTime: "20:00" }, "Pick an opening and a closing time."],
-    [{ openTime: "12:00" }, "Pick an opening and a closing time."],
-    [{ openTime: "12:00", closeTime: "25:00" }, "Pick an opening and a closing time."],
-    [{ openTime: "24:00", closeTime: "24:00" }, "Pick an opening and a closing time."],
-    [{ openTime: "12:15", closeTime: "20:00" }, "Times must be on a 30-minute step."],
+    [{ openTime: null, closeTime: "20:00" }, "Оберіть час відкриття й закриття."],
+    [{ openTime: "12:00" }, "Оберіть час відкриття й закриття."],
+    [{ openTime: "12:00", closeTime: "25:00" }, "Оберіть час відкриття й закриття."],
+    [{ openTime: "24:00", closeTime: "24:00" }, "Оберіть час відкриття й закриття."],
+    [{ openTime: "12:15", closeTime: "20:00" }, "Час має бути кратний 30 хв."],
     [
       { openTime: "20:00", closeTime: "12:00" },
-      "Closing must be after opening (midnight at the latest).",
+      "Закриття має бути пізніше за відкриття (не пізніше опівночі).",
     ],
-    [{ openTime: "19:30", closeTime: "20:00" }, "Open for at least 60 minutes."],
-    ["nonsense", "Pick an opening and a closing time."],
+    [{ openTime: "19:30", closeTime: "20:00" }, "Клуб має працювати щонайменше 60 хв."],
+    ["nonsense", "Оберіть час відкриття й закриття."],
   ])("rejects %o", (raw, error) => {
     expect(validateWorkingHours(raw, rules)).toEqual({ ok: false, error });
   });

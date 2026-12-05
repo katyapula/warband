@@ -98,9 +98,9 @@ export function timeRangeInZone(startsAt: Date, endsAt: Date, timeZone: string):
   return `${timeInZone(startsAt, timeZone)}–${end}`;
 }
 
-/** Formats a "YYYY-MM-DD" calendar date (no time zone shift), e.g. { weekday: "long" }. */
+/** Formats a "YYYY-MM-DD" calendar date in Ukrainian (no time zone shift), e.g. { weekday: "long" }. */
 export function formatDate(date: string, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(
+  return new Intl.DateTimeFormat("uk-UA", { ...options, timeZone: "UTC" }).format(
     new Date(`${date}T12:00:00Z`),
   );
 }

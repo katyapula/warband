@@ -39,7 +39,7 @@ export function TablesManager({ tables }: { tables: TableRow[] }) {
           ? await updateTableAction(editing.table.id, values)
           : await createTableAction(values);
       if (!result.ok) return showErrors(result);
-      message.success(editing?.mode === "edit" ? "Table updated." : "Table added.");
+      message.success(editing?.mode === "edit" ? "Стіл оновлено." : "Стіл додано.");
       setEditing(null);
       router.refresh();
     });
@@ -50,7 +50,7 @@ export function TablesManager({ tables }: { tables: TableRow[] }) {
     const result = await setTableActiveAction(table.id, !table.isActive);
     setTogglingId(null);
     if (!result.ok) return message.error(result.error);
-    message.success(table.isActive ? `${table.name} deactivated.` : `${table.name} reactivated.`);
+    message.success(table.isActive ? `${table.name}: деактивовано.` : `${table.name}: знову активний.`);
     router.refresh();
   }
 
@@ -58,10 +58,10 @@ export function TablesManager({ tables }: { tables: TableRow[] }) {
     <>
       <Space style={{ width: "100%", justifyContent: "space-between", marginBottom: 16 }} wrap>
         <Typography.Title level={2} style={{ margin: 0 }}>
-          Tables
+          Столи
         </Typography.Title>
         <Button type="primary" onClick={openCreate}>
-          Add table
+          Додати стіл
         </Button>
       </Space>
 
@@ -70,26 +70,26 @@ export function TablesManager({ tables }: { tables: TableRow[] }) {
         dataSource={tables}
         pagination={false}
         scroll={{ x: true }}
-        locale={{ emptyText: "No tables yet. Add the first one." }}
+        locale={{ emptyText: "Столів ще немає. Додайте перший." }}
         columns={[
           {
-            title: "Name",
+            title: "Назва",
             dataIndex: "name",
             render: (name: string, t) => (
               <Typography.Text type={t.isActive ? undefined : "secondary"}>{name}</Typography.Text>
             ),
           },
           {
-            title: "Description",
+            title: "Опис",
             dataIndex: "description",
             render: (d: string | null) =>
               d ?? <Typography.Text type="secondary">—</Typography.Text>,
           },
           {
-            title: "Status",
+            title: "Стан",
             dataIndex: "isActive",
             render: (active: boolean) =>
-              active ? <BrandTag tone="moss">Active</BrandTag> : <Tag>Inactive</Tag>,
+              active ? <BrandTag tone="moss">Активний</BrandTag> : <Tag>Неактивний</Tag>,
           },
           {
             title: "",
@@ -98,22 +98,22 @@ export function TablesManager({ tables }: { tables: TableRow[] }) {
             render: (_, t) => (
               <Space>
                 <Button size="small" onClick={() => openEdit(t)}>
-                  Edit
+                  Редагувати
                 </Button>
                 {t.isActive ? (
                   <Popconfirm
-                    title={`Deactivate ${t.name}?`}
-                    description="It will be hidden from booking. Existing bookings stay as they are."
-                    okText="Deactivate"
+                    title={`Деактивувати ${t.name}?`}
+                    description="Його не можна буде забронювати. Наявні бронювання залишаться як є."
+                    okText="Деактивувати"
                     onConfirm={() => toggle(t)}
                   >
                     <Button size="small" danger loading={togglingId === t.id}>
-                      Deactivate
+                      Деактивувати
                     </Button>
                   </Popconfirm>
                 ) : (
                   <Button size="small" loading={togglingId === t.id} onClick={() => toggle(t)}>
-                    Reactivate
+                    Активувати
                   </Button>
                 )}
               </Space>
@@ -123,9 +123,9 @@ export function TablesManager({ tables }: { tables: TableRow[] }) {
       />
 
       <Modal
-        title={editing?.mode === "edit" ? `Edit ${editing.table.name}` : "Add table"}
+        title={editing?.mode === "edit" ? `Редагувати: ${editing.table.name}` : "Додати стіл"}
         open={editing !== null}
-        okText={editing?.mode === "edit" ? "Save" : "Add"}
+        okText={editing?.mode === "edit" ? "Зберегти" : "Додати"}
         confirmLoading={saving}
         onOk={submit}
         onCancel={() => setEditing(null)}
@@ -145,12 +145,12 @@ export function TablesManager({ tables }: { tables: TableRow[] }) {
         >
           <Form.Item
             name="name"
-            label="Name"
-            rules={[{ required: true, whitespace: true, message: "Name is required." }]}
+            label="Назва"
+            rules={[{ required: true, whitespace: true, message: "Вкажіть назву." }]}
           >
             <Input maxLength={TABLE_NAME_MAX} autoFocus />
           </Form.Item>
-          <Form.Item name="description" label="Description" extra="Optional, e.g. size or terrain.">
+          <Form.Item name="description" label="Опис" extra="Необов’язково, напр. розмір чи террейн.">
             <Input.TextArea maxLength={TABLE_DESCRIPTION_MAX} showCount autoSize={{ minRows: 2 }} />
           </Form.Item>
         </Form>

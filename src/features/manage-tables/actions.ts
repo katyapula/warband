@@ -14,7 +14,7 @@ export type TableActionResult =
   | { ok: true }
   | { ok: false; error: string; fieldErrors?: Partial<Record<keyof TableInput, string>> };
 
-const NOT_FOUND = "This table no longer exists. Reload the page.";
+const NOT_FOUND = "Цього столу вже не існує. Оновіть сторінку.";
 
 async function guard(): Promise<TableActionResult | null> {
   try {
@@ -32,13 +32,13 @@ async function validate(
 ): Promise<{ ok: true; data: TableInput } | Extract<TableActionResult, { ok: false }>> {
   const parsed = parseTableInput(raw);
   if (!parsed.ok)
-    return { ok: false, error: "Check the highlighted fields.", fieldErrors: parsed.fieldErrors };
+    return { ok: false, error: "Перевірте виділені поля.", fieldErrors: parsed.fieldErrors };
 
   const taken = (await findTableNames()).some(
     (t) => t.id !== excludeId && sameTableName(t.name, parsed.data.name),
   );
   if (taken) {
-    const error = "A table with this name already exists.";
+    const error = "Стіл із такою назвою вже існує.";
     return { ok: false, error, fieldErrors: { name: error } };
   }
   return parsed;

@@ -27,13 +27,13 @@ export function ProfileForm({ profile }: { profile: OwnProfile }) {
         if (!applyFieldErrors(form, result.fieldErrors)) message.error(result.error);
         return;
       }
-      message.success("Profile saved.");
+      message.success("Профіль збережено.");
       router.refresh();
     });
   }
 
   return (
-    <Card title="Your profile" style={{ maxWidth: 560 }}>
+    <Card title="Ваш профіль" style={{ maxWidth: 560 }}>
       <Form
         form={form}
         onValuesChange={clearErrorsOnChange(form)}
@@ -48,26 +48,26 @@ export function ProfileForm({ profile }: { profile: OwnProfile }) {
       >
         <Form.Item
           name="username"
-          label="Username"
-          extra="Shown to other members on your bookings."
-          rules={[{ required: true, whitespace: true, message: "Username is required." }]}
+          label="Ім’я користувача"
+          extra="Інші учасники бачать його у ваших бронюваннях."
+          rules={[{ required: true, whitespace: true, message: "Вкажіть ім’я користувача." }]}
         >
           <Input maxLength={USERNAME_MAX} />
         </Form.Item>
-        <Form.Item label="Email" extra="Your Google sign-in. It can't be changed.">
+        <Form.Item label="Ел. пошта" extra="Ваша адреса для входу через Google; її не можна змінити.">
           <Input value={profile.email} disabled />
         </Form.Item>
-        <Form.Item name="fullName" label="Full name" extra="Only you and admins see this.">
+        <Form.Item name="fullName" label="Повне ім’я" extra="Бачите лише ви та адміністратори.">
           <Input maxLength={FULL_NAME_MAX} />
         </Form.Item>
-        <Form.Item name="phone" label="Phone" extra="Only you and admins see this.">
+        <Form.Item name="phone" label="Телефон" extra="Бачите лише ви та адміністратори.">
           <Input maxLength={PHONE_MAX} inputMode="tel" />
         </Form.Item>
-        <Form.Item name="telegram" label="Telegram" extra="Only you and admins see this.">
-          <Input addonBefore="@" maxLength={33} />
+        <Form.Item name="telegram" label="Telegram" extra="Бачите лише ви та адміністратори.">
+          <Input prefix="@" maxLength={33} />
         </Form.Item>
         <Button type="primary" htmlType="submit" loading={saving}>
-          Save profile
+          Зберегти
         </Button>
       </Form>
     </Card>

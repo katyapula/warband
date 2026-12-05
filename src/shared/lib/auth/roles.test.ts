@@ -37,14 +37,14 @@ describe("roleChangeError", () => {
 
   it("refuses changing your own role", () => {
     expect(roleChangeError(actor, { id: "a1", email: "a@example.com" }, "MEMBER", admins)).toBe(
-      "You can't change your own role.",
+      "Не можна змінити власну роль.",
     );
   });
 
   it("refuses demoting an ADMIN_EMAILS admin", () => {
     expect(
       roleChangeError(actor, { id: "b1", email: "Boss@example.com" }, "MEMBER", admins),
-    ).toBe("This admin is set in ADMIN_EMAILS and can't be demoted.");
+    ).toBe("Цього адміністратора задано в ADMIN_EMAILS, його не можна понизити.");
   });
 });
 

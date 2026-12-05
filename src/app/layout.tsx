@@ -11,13 +11,16 @@ const display = Oswald({ subsets: ["latin", "cyrillic"], weight: ["500", "600"],
 
 export const metadata: Metadata = {
   title: "Warband",
-  description: "Book a gaming table at the club",
+  description: "Бронювання ігрових столів у клубі",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable}`}>
-      <body>
+    <html lang="uk" className={`${body.variable} ${display.variable}`}>
+      {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) add attributes
+          to <body> before React loads. This only silences attribute mismatches on
+          <body> itself; children are still checked. */}
+      <body suppressHydrationWarning>
         <AntdRegistry>
           <AppShell header={<Header />}>{children}</AppShell>
         </AntdRegistry>

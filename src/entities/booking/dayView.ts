@@ -36,7 +36,7 @@ export type DayBooking = {
   tableId: string;
   startsAt: Date;
   endsAt: Date;
-  /** "Booked", a username, or (admins) a walk-in name. */
+  /** "Заброньовано" (booked), a username, or (admins) a walk-in name. */
   label: string;
   isOwn: boolean;
   isWalkIn: boolean;
@@ -80,8 +80,8 @@ export function shapeDayBookings(
       const isOwn = viewer !== null && b.userId === viewer.id;
       const isWalkIn = b.userId === null;
       const seesDetails = isAdmin || isOwn;
-      let label = "Booked";
-      if (isAdmin) label = (isWalkIn ? b.walkInName : b.username) ?? "Booked";
+      let label = "Заброньовано";
+      if (isAdmin) label = (isWalkIn ? b.walkInName : b.username) ?? "Заброньовано";
       else if (viewer && !isWalkIn && b.username) label = b.username;
       return {
         id: b.id,

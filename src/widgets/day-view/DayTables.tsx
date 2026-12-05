@@ -14,8 +14,6 @@ import { AdminBookingActions } from "@/features/review-booking/AdminBookingActio
 import { BrandTag } from "@/shared/ui/BrandTag";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { brand } from "@/shared/ui/theme";
-import { segmentLabel, segmentStyle, TableTimeline } from "./TableTimeline";
-import { segmentKind, type Hours, type SegmentKind } from "./timeline";
 
 /** A booking row, already shaped for the viewer (entities/booking/dayView). */
 export type DayTableBooking = {
@@ -74,11 +72,8 @@ export function DayTables({
   add,
   admin = null,
   members = {},
-  hours = null,
 }: {
   tables: DayTable[];
-  /** The day's open hours; null on an inactive day (no timeline then). */
-  hours?: Hours | null;
   isAdmin: boolean;
   add: AddContext;
   admin?: AdminContext;
@@ -92,21 +87,16 @@ export function DayTables({
   if (tables.length === 0) {
     return (
       <EmptyState
-        title="No tables yet"
-        action={isAdmin ? { href: "/admin/tables", label: "Add tables" } : undefined}
+        title="Столів ще немає"
+        action={isAdmin ? { href: "/admin/tables", label: "Додати столи" } : undefined}
       >
-        {isAdmin ? "Add the club's tables so members can book them." : undefined}
+        {isAdmin ? "Додайте столи клубу, щоб учасники могли їх бронювати." : undefined}
       </EmptyState>
     );
   }
 
-  const kinds = new Set<SegmentKind>(
-    hours ? tables.flatMap((t) => t.bookings.map((b) => segmentKind(b.status))) : [],
-  );
-
   return (
     <Flex vertical gap={12}>
-      {kinds.size > 1 && <TimelineLegend kinds={kinds} />}
       {tables.map((t) => (
         <Card
           key={t.id}
@@ -120,22 +110,21 @@ export function DayTables({
                   size="small"
                   type="primary"
                   onClick={() => setAdminTarget({ mode: "add", tableId: t.id, date: admin.date })}
-                  aria-label={`Add booking on ${t.name}`}
+                  aria-label={`Додати бронювання: ${t.name}`}
                 >
-                  Add
+                  Додати
                 </Button>
               )}
               {add && t.gaps.length > 0 && (
-                <Button size="small" type="primary" onClick={() => setAdding(t)} aria-label={`Add booking on ${t.name}`}>
-                  Add
+                <Button size="small" type="primary" onClick={() => setAdding(t)} aria-label={`Додати бронювання: ${t.name}`}>
+                  Додати
                 </Button>
               )}
             </Flex>
           }
         >
-          {hours && <TableTimeline hours={hours} bookings={t.bookings} />}
           {t.bookings.length === 0 ? (
-            <Typography.Text type="secondary">No bookings yet.</Typography.Text>
+            <Typography.Text type="secondary">Бронювань ще немає.</Typography.Text>
           ) : (
             <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
               {t.bookings.map((b, i) => (
@@ -156,19 +145,19 @@ export function DayTables({
                         size="small"
                         style={{ padding: 0, height: "auto" }}
                         onClick={() => setViewing(members[b.memberId!]!)}
-                        aria-label={`Show ${b.label}'s profile`}
+                        aria-label={`Профіль: ${b.label}`}
                       >
                         {b.label}
                       </Button>
                     ) : (
                       <span>{b.label}</span>
                     )}
-                    {isAdmin && b.isWalkIn && <BrandTag tone="muted">Walk-in</BrandTag>}
-                    {b.isOwn && !isAdmin && <BrandTag tone="text">You</BrandTag>}
+                    {isAdmin && b.isWalkIn && <BrandTag tone="muted">Гість</BrandTag>}
+                    {b.isOwn && !isAdmin && <BrandTag tone="text">Ви</BrandTag>}
                     {b.status && <StatusTag status={b.status} />}
                     {b.onInactiveDay && (
-                      <BrandTag tone="brass" title="The day was deactivated after this booking was made.">
-                        ⚠ On inactive day
+                      <BrandTag tone="brass" title="День деактивували вже після створення цього бронювання.">
+                        ⚠ У неактивний день
                       </BrandTag>
                     )}
                     {admin && (
@@ -206,7 +195,7 @@ export function DayTables({
                   )}
                   {b.adminComment && (
                     <Typography.Text style={{ display: "block", fontSize: 13 }}>
-                      <Typography.Text type="secondary">Admin:</Typography.Text> {b.adminComment}
+                      <Typography.Text type="secondary">Адміністратор:</Typography.Text> {b.adminComment}
                     </Typography.Text>
                   )}
                 </li>
@@ -238,21 +227,6 @@ export function DayTables({
           rules={add.rules}
         />
       )}
-    </Flex>
-  );
-}
-
-const LEGEND_ORDER: SegmentKind[] = ["approved", "pending", "taken"];
-
-function TimelineLegend({ kinds }: { kinds: Set<SegmentKind> }) {
-  return (
-    <Flex gap={16} wrap style={{ fontSize: 13 }} aria-hidden>
-      {LEGEND_ORDER.filter((k) => kinds.has(k)).map((k) => (
-        <Flex key={k} gap={6} align="center">
-          <span style={{ width: 16, height: 10, borderRadius: 3, ...segmentStyle[k] }} />
-          {segmentLabel[k]}
-        </Flex>
-      ))}
     </Flex>
   );
 }

@@ -23,7 +23,7 @@ export async function cancelBookingAction(input: {
     if (e instanceof AuthError) return { ok: false, error: e.message };
     throw e;
   }
-  if (typeof input?.id !== "string") return { ok: false, error: "Booking not found." };
+  if (typeof input?.id !== "string") return { ok: false, error: "Бронювання не знайдено." };
   const admin = isAdmin(member.role);
   let adminComment: string | null | undefined;
   if (admin && input.adminComment !== undefined) {
@@ -43,8 +43,8 @@ export async function cancelBookingAction(input: {
       ok: false,
       error:
         result.errors[0] === "NOT_FOUND"
-          ? "Booking not found."
-          : "This booking can't be cancelled any more. Reload the page.",
+          ? "Бронювання не знайдено."
+          : "Це бронювання вже не можна скасувати. Оновіть сторінку.",
     };
   }
   revalidatePath("/", "layout");

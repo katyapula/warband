@@ -28,12 +28,12 @@ export function HeaderBar({
 
   return (
     <div className="wb-header">
-      <Link href="/" aria-label="Warband home" className="wb-brand" style={{ fontFamily: fonts.display }}>
+      <Link href="/" aria-label="Warband: головна" className="wb-brand" style={{ fontFamily: fonts.display }}>
         <Mark size={36} />
         <span>WARBAND</span>
       </Link>
 
-      <nav aria-label="Main" className="wb-nav-wide">
+      <nav aria-label="Головне меню" className="wb-nav-wide">
         {links.map((l) => (
           <Link
             key={l.href}
@@ -57,7 +57,7 @@ export function HeaderBar({
       <Button
         className="wb-nav-narrow"
         type="text"
-        aria-label="Menu"
+        aria-label="Меню"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen(true)}
         style={{ color: brand.onBar }}
@@ -69,9 +69,9 @@ export function HeaderBar({
         onClose={() => setMenuOpen(false)}
         placement="right"
         size={280}
-        title="Menu"
+        title="Меню"
       >
-        <nav aria-label="Menu" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 24 }}>
+        <nav aria-label="Меню" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 24 }}>
           {links.map((l) => {
             const current = isCurrent(pathname, l.href);
             return (
@@ -120,10 +120,10 @@ function AttentionPill({ attention }: { attention: NonNullable<Attention> }) {
     <Link
       href={nextDate ? `/?date=${nextDate}` : "/"}
       style={style}
-      title={count ? "Go to the next day with a booking to act on" : "Nothing to act on"}
-      aria-label={`Needs attention: ${count}`}
+      title={count ? "Перейти до найближчого дня з бронюванням, що потребує дій" : "Нічого не потребує уваги"}
+      aria-label={`Потребує уваги: ${count}`}
     >
-      <span className="wb-nav-wide-inline">Needs attention</span>
+      <span className="wb-nav-wide-inline">Потребує уваги</span>
       <span>{count}</span>
     </Link>
   );

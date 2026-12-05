@@ -36,6 +36,9 @@ antd, theme it). Anti-goal: "fantasy" kitsch that hurts legibility
   4.6:1). Today keeps a brick ring, the selected day is filled brick with
   a soft shadow, the pending badge sits on the card corner. Pill "Today"
   button, uppercase Oswald month label, 36px arrows. Cells are 64px tall.
+- **Slice 11 (2026-12-05): the table timeline was removed** (code and
+  legend); the month calendar's busy count took over "how busy". Notes
+  below are history.
 - **Step 4, table timeline.** `TableTimeline.tsx` draws each table's open
   hours as a 12px bar with hour ticks (every 2h past 8h); geometry is in
   `timeline.ts` (tested). Fills: approved = solid brick, pending = brass

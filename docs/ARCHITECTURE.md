@@ -13,7 +13,7 @@
 | Client state   | Server state via server components/actions; add zustand only if real client state appears | SWR likely unnecessary |
 | Hosting        | Vercel                                   |                                                    |
 | Tests          | Unit tests for booking rules             | No E2E in v1                                       |
-| i18n           | None — English only                      |                                                    |
+| i18n           | None — Ukrainian only, text in place     | Dates via `formatDate` (uk-UA); plurals via `shared/lib/plural`; antd `uk_UA` locale |
 
 ## Folder structure (Feature-Sliced inspired)
 
@@ -45,7 +45,7 @@ src/
     manage-members/    # list, edit profiles, roles
     manage-tables/
     manage-club-settings/
-  widgets/             # Composite UI (day strip, day view, header)
+  widgets/             # Composite UI (day picker, day view, header)
   shared/
     lib/               # prisma client, auth helpers, time utils
     config/            # env + app config (timezone, window, step)

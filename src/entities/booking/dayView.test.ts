@@ -31,7 +31,7 @@ describe("shapeDayBookings", () => {
   it("shows visitors blocking bookings only, all as Booked, in time order", () => {
     const out = shapeDayBookings(all, null, now);
     expect(out.map((b) => b.id)).toEqual(["own", "member", "walkin"]);
-    expect(out.every((b) => b.label === "Booked")).toBe(true);
+    expect(out.every((b) => b.label === "Заброньовано")).toBe(true);
     expect(out.every((b) => b.status === null && b.note === null && b.walkInContact === null)).toBe(true);
   });
 
@@ -40,7 +40,7 @@ describe("shapeDayBookings", () => {
     expect(out.map((b) => [b.id, b.label, b.isOwn, b.status, b.note])).toEqual([
       ["own", "me", true, "PENDING", "Kill Team"],
       ["member", "orkboy", false, null, null],
-      ["walkin", "Booked", false, null, null],
+      ["walkin", "Заброньовано", false, null, null],
     ]);
   });
 
