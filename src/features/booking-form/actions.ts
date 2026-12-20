@@ -2,21 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { adminCreateSchema, adminEditSchema } from "@/entities/booking/adminInput";
-import type { Gap } from "@/entities/booking/gaps";
-import { writeErrorMessage } from "@/entities/booking/messages";
-import {
-  createBooking,
-  getTableAvailability,
-  updateBooking,
-  type WriteResult,
-} from "@/entities/booking/repository";
+import { adminCreateSchema, adminSaveSchema, tableIdsSchema } from "@/entities/booking/adminInput";
+import { tableErrorMessages, writeErrorMessage } from "@/entities/booking/messages";
+import { createBookings, saveBookings, type TablesWriteResult } from "@/entities/booking/repository";
 import { BOOKING_NOTE_MAX, type BookingConfig } from "@/entities/booking/rules";
 import { getConfig } from "@/shared/config";
 import { AuthError, requireAdmin, requireMember, type Member } from "@/shared/lib/auth/session";
 import { isAdmin } from "@/shared/lib/auth/roles";
 
-export type BookingFormResult = { ok: true } | { ok: false; errors: string[] };
+export type BookingFormResult = { ok: true; count: number } | { ok: false; errors: string[] };
 
 function bookingConfig(): BookingConfig {
   const { clubTimeZone, bookingWindowDays, slotStepMinutes, minBookingMinutes } = getConfig();
@@ -32,14 +26,14 @@ async function guard(admin: boolean): Promise<Member | { ok: false; errors: stri
   }
 }
 
-function done(result: WriteResult, config: BookingConfig): BookingFormResult {
-  if (!result.ok) return { ok: false, errors: result.errors.map((e) => writeErrorMessage(e, config)) };
+function done(result: TablesWriteResult, config: BookingConfig): BookingFormResult {
+  if (!result.ok) return { ok: false, errors: tableErrorMessages(result.byTable, config) };
   revalidatePath("/", "layout"); // day view, My bookings and the Needs attention count
-  return { ok: true };
+  return { ok: true, count: result.count };
 }
 
 const memberSchema = z.object({
-  tableId: z.string().min(1),
+  tableIds: tableIdsSchema,
   date: z.string(),
   startTime: z.string(),
   endTime: z.string(),
@@ -51,7 +45,7 @@ const memberSchema = z.object({
     .transform((n) => n || null),
 });
 
-/** A member books a table for themselves; it starts pending. */
+/** A member books the selected tables for themselves, all or none; they start pending. */
 export async function createBookingAction(input: unknown): Promise<BookingFormResult> {
   const member = await guard(false);
   if ("ok" in member) return member;
@@ -59,8 +53,8 @@ export async function createBookingAction(input: unknown): Promise<BookingFormRe
   if (!parsed.success) return { ok: false, errors: parsed.error.issues.map((i) => i.message) };
   const { note, ...request } = parsed.data;
   const config = bookingConfig();
-  const result = await createBooking({
-    request,
+  const result = await createBookings({
+    ...request,
     note,
     booker: { userId: member.id },
     actor: { id: member.id, isAdmin: isAdmin(member.role) },
@@ -70,7 +64,7 @@ export async function createBookingAction(input: unknown): Promise<BookingFormRe
   return done(result, config);
 }
 
-/** Admin Add: for themselves, a member or a walk-in; approved from the start. */
+/** Admin Забронювати: for themselves, a member or a walk-in; approved; may overlap. */
 export async function adminCreateBookingAction(input: unknown): Promise<BookingFormResult> {
   const admin = await guard(true);
   if ("ok" in admin) return admin;
@@ -78,8 +72,8 @@ export async function adminCreateBookingAction(input: unknown): Promise<BookingF
   if (!parsed.success) return { ok: false, errors: parsed.error.issues.map((i) => i.message) };
   const { note, adminComment, booker, ...request } = parsed.data;
   const config = bookingConfig();
-  const result = await createBooking({
-    request,
+  const result = await createBookings({
+    ...request,
     note,
     adminComment,
     booker:
@@ -93,43 +87,50 @@ export async function adminCreateBookingAction(input: unknown): Promise<BookingF
   return done(result, config);
 }
 
-/** Admin Edit: keeps the status and the member. */
-export async function adminUpdateBookingAction(input: unknown): Promise<BookingFormResult> {
+/** The edit modal's result: messages per booking id, plus any not tied to one. */
+export type SaveFormResult = { ok: true } | { ok: false; errors: string[]; byBooking: Record<string, string[]> };
+
+/**
+ * The admin edit modal's Зберегти: every booking of a table (edits keep the
+ * status and the member; overlaps are saved and flagged) and the ones marked
+ * for deletion, all or none.
+ */
+export async function saveTableBookingsAction(input: unknown): Promise<SaveFormResult> {
   const admin = await guard(true);
-  if ("ok" in admin) return admin;
-  const parsed = adminEditSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, errors: parsed.error.issues.map((i) => i.message) };
-  const { id, note, adminComment, walkIn, ...request } = parsed.data;
+  if ("ok" in admin) return { ...admin, byBooking: {} };
+  const parsed = adminSaveSchema.safeParse(input);
+  if (!parsed.success) {
+    const raw = input as { edits?: { id?: unknown }[] } | null;
+    const byBooking: Record<string, string[]> = {};
+    const errors: string[] = [];
+    for (const issue of parsed.error.issues) {
+      const [list, index] = issue.path;
+      const id = list === "edits" && typeof index === "number" ? raw?.edits?.[index]?.id : undefined;
+      if (typeof id === "string") (byBooking[id] ??= []).push(issue.message);
+      else errors.push(issue.message);
+    }
+    return { ok: false, errors, byBooking };
+  }
   const config = bookingConfig();
-  const result = await updateBooking({
-    id,
-    request,
-    note,
-    walkIn,
-    adminComment,
+  const result = await saveBookings({
+    edits: parsed.data.edits.map(({ id, note, adminComment, walkIn, ...request }) => ({
+      id,
+      request,
+      note,
+      adminComment,
+      walkIn,
+    })),
+    deletes: parsed.data.deletes,
     actor: { id: admin.id, isAdmin: true },
     now: new Date(),
     config,
   });
-  return done(result, config);
-}
-
-export type Availability = { hours: { openTime: string; closeTime: string } | null; gaps: Gap[] };
-
-/** Admin modal: hours and free gaps of a table on a date, leaving out the booking being edited. */
-export async function tableAvailabilityAction(input: {
-  tableId?: unknown;
-  date?: unknown;
-  ignoreId?: unknown;
-}): Promise<Availability> {
-  const admin = await guard(true);
-  if ("ok" in admin || typeof input?.tableId !== "string" || typeof input?.date !== "string")
-    return { hours: null, gaps: [] };
-  return getTableAvailability({
-    tableId: input.tableId,
-    date: input.date,
-    ignoreId: typeof input.ignoreId === "string" ? input.ignoreId : null,
-    now: new Date(),
-    config: bookingConfig(),
-  });
+  if (!result.ok)
+    return {
+      ok: false,
+      errors: [],
+      byBooking: Object.fromEntries(result.byBooking.map((b) => [b.id, b.errors.map((e) => writeErrorMessage(e, config))])),
+    };
+  revalidatePath("/", "layout");
+  return { ok: true };
 }

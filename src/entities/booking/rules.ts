@@ -32,6 +32,8 @@ export type RuleContext = {
   clubDay: { isActive: boolean; openTime: string; closeTime: string } | null;
   /** Other bookings on the requested table that may overlap (any status). */
   existing: (TimedBooking & { id: string })[];
+  /** Admins may overlap other bookings; the overlap is flagged instead (docs/adr/0003). */
+  allowOverlap?: boolean;
 };
 
 export type BookingError =
@@ -114,8 +116,8 @@ function check(req: BookingRequest, ctx: RuleContext, ignoreId: string | null): 
   if (end <= start) errors.push("END_BEFORE_START");
   else if (end - start < config.minBookingMinutes) errors.push("TOO_SHORT");
 
-  // 7. No overlap with another blocking booking on this table.
-  const overlaps = ctx.existing.some(
+  // 7. No overlap with another blocking booking on this table (members only).
+  const overlaps = !ctx.allowOverlap && ctx.existing.some(
     (b) => b.id !== ignoreId && isBlocking(b, now) && b.startsAt < endsAt && startsAt < b.endsAt,
   );
   if (overlaps) errors.push("OVERLAP");

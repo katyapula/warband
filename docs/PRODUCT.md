@@ -57,8 +57,9 @@ details.
 - Marks on each day (calendar and strip alike):
   - Active day: the **busy count**, "5/9" = active tables with at least
     one pending or approved booking, out of active tables ("0/9" on an
-    open, empty day). When every active table has one: **Full**, styled
-    apart without relying on colour. Inactive days are muted, no count.
+    open, empty day). When every active table has one: **Full**, "9/9" in
+    bold (no word; dropped «Зайнято» 2026-12-20), apart without relying on
+    colour. Inactive days are muted, no count.
   - Past days (admins): the count includes every booking that wasn't
     cancelled, so admins see how busy the day was.
   - Days with the viewer's own bookings (members and admins) are
@@ -72,7 +73,14 @@ details.
 - A compact club header (name, location) sits above the calendar; the
   description lives on `/about`.
 - The day lists the active tables, each with its bookings in time order
-  (no per-table timeline bar). What each role sees and can do:
+  (no per-table timeline bar). Table cards carry no buttons
+  ([ADR 0003](./adr/0003-multi-table-booking.md)): signed-in members and
+  admins **select** cards by tapping them (tap again to deselect; a ✓ and
+  an outline mark the selected ones), and a **panel at the bottom** of the
+  page acts on every selected table. Switching the day clears the
+  selection. Panel buttons are always enabled; the server says what
+  happened ("Підтверджено 2 бронювання", "Немає бронювань…"). What each
+  role sees and can do:
 
 **Visitor**
 - Active day: tables with their booked times, each shown as "Booked". No
@@ -83,25 +91,35 @@ details.
 - Active day: tables with bookers' usernames; walk-in bookings show as
   "Booked". Own bookings carry a Pending/Approved tag and, if set, the
   admin comment.
-- **Add** on each table that has a free gap of at least the minimum
-  duration → booking modal for that table and day.
-- **Delete** on own pending/approved bookings until they start, with a
-  confirmation modal. To change a booking, a member deletes it and books again.
+- Selection on active days from today to the end of the window. Panel:
+  **Забронювати** (booking modal for the selected tables) and **Видалити
+  мої бронювання** (their own pending/approved bookings on those tables that
+  haven't started, after a confirmation). To change a booking, a member
+  deletes it and books again; My bookings also deletes one at a time.
 - Inactive day: the "chilling" message, plus the member's own bookings on
-  that day (if the day was deactivated after they booked).
+  that day (if the day was deactivated after they booked); no selection.
 
 **Admin**
 - Day header: **Activate** with default hours (editable) on an inactive
   day; **Edit hours** and **Deactivate** on an active day.
-- Each table: **Add**.
-- Each booking row: **Approve** (pending only), **Edit** (its modal holds
-  the admin comment), **Comment** where Edit isn't offered (past,
-  cancelled, expired, completed), and **Delete** on every booking (with a
-  confirmation modal; also how an admin declines a pending booking).
-  Flagged bookings show ⚠.
+- Selection on any day. Panel: **Забронювати** (only possible on active days
+  from today to the end of the window), **Підтвердити** (every pending, not
+  expired booking on the selected tables), **Видалити** (danger: every
+  booking on the selected tables that day, any state, after a
+  confirmation; also how an admin declines pending bookings).
+- A **pencil** button to the right of each card (always there) opens the
+  table's **edit modal**: every booking of that table on the day, one after
+  another, each with the booker's card (member profile, or walk-in name
+  and contact) and its form (table, date, time, note, admin comment), plus
+  **Видалити** to mark that one booking for deletion. One **Зберегти**
+  saves all of it, all or none; **Скасувати** drops the changes. Bookings
+  that can't be edited any more (started, expired, completed, cancelled)
+  only take the admin comment. «Бронювань немає» when the table is empty.
+- Flagged bookings show ⚠ On inactive day or **Перетин часу**.
 - An inactive day that still has bookings shows its tables and bookings to
   admins so they can deal with them.
-- Past days are read-only, apart from the admin comment.
+- Past days: no booking; the edit modal only takes admin comments; the
+  panel can still delete.
 
 ### Booking
 
@@ -109,24 +127,33 @@ details.
   within the day's working hours. The modal has a **Whole day** button
   that fills in the day's opening and closing time; the result is an
   ordinary booking.
+- **Several tables at once** ([ADR 0003](./adr/0003-multi-table-booking.md)):
+  Забронювати books every selected table for the same date and time, all
+  or none. It makes one ordinary booking per table; afterwards they are
+  independent (no group). The modal offers any time within the day's
+  hours; if a table fails a check, nothing is booked and the message names
+  that table ("Стіл 3: цей стіл уже заброньовано…"). No cap on tables.
 - Rules (for creating, and for edits that change table, date or time):
   - Day is active.
   - Start and end lie within the day's current hours.
   - 30-minute steps, minimum 1 hour (configurable).
   - Within the booking window (today → +1 month), for everyone.
   - Table is active.
-  - No overlap with any blocking booking on the same table (first come,
-    first served).
+  - Members: no overlap with any blocking booking on the same table (first
+    come, first served). Admins may overlap: the booking is saved and both
+    bookings show **Перетин часу** (to admins and the bookers) until an
+    admin moves or deletes one.
 - Optional free-text note (e.g. game system, number of players).
 - Members' own bookings start as `PENDING`. Bookings created by an admin —
   for themselves, a member or a walk-in — start as `APPROVED`.
 - No per-member limit on upcoming bookings in v1.
 
-### Booking modal (admin Add / Edit)
+### Booking modal (admin Забронювати)
 
-- Add starts with a switcher: **Для іншого** (default; the Booker field
+- For the selected tables on the day shown (no table or date field).
+- Starts with a switcher: **Для іншого** (default; the Booker field
   below) or **Для себе** (no Booker field; the booking is the admin's own,
-  approved at once). Edit has no switcher.
+  approved at once). Editing happens in the table's edit modal (pencil).
 - **Booker** field with autocomplete over members (username, full name).
   Picking a member links the booking to them.
 - Typing a name that isn't a member makes a **walk-in booking** (name +
@@ -166,8 +193,8 @@ PENDING ──approve──▶ APPROVED
 ### Needs attention
 
 - Admin nav item **Needs attention (N)**: N = the number of bookings, from
-  today onward, that are pending (not expired) or blocking on an inactive
-  day (each booking counted once). Clicking it jumps to the next day that
+  today onward, that are pending (not expired), blocking on an inactive
+  day, or overlapping (Перетин часу) (each booking counted once). Clicking it jumps to the next day that
   has one. There is no separate approval queue page.
 
 ### Members

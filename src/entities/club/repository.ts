@@ -54,7 +54,7 @@ const fromDb = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
  * Club day rows (active or not) from `first` to `last`, inclusive, by date.
- * Cached per range. Booking writes don't use this: `lockAndCheck` reads the
+ * Cached per range. Booking writes don't use this: `lockAndLoad` reads the
  * day inside its transaction.
  */
 export const listClubDays = unstable_cache(

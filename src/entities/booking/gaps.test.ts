@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { endChoices, freeGaps, startChoices, type GapInput } from "./gaps";
+import { endChoices, freeGaps, startChoices, widestRange, type GapInput } from "./gaps";
 
 // Kyiv is UTC+2 in November. Saturday 21 Nov 2026, open 12:00–20:00.
 const config = { timeZone: "Europe/Kyiv", bookingWindowDays: 30, slotStepMinutes: 30, minBookingMinutes: 60 };
@@ -79,5 +79,35 @@ describe("startChoices / endChoices", () => {
   it("offers ends after the minimum, up to the end of the start's gap", () => {
     expect(endChoices(gaps, "16:30", config)).toEqual(["17:30", "18:00", "18:30"]);
     expect(endChoices(gaps, "15:00", config)).toEqual([]);
+  });
+});
+
+describe("widestRange", () => {
+  const slot = { slotStepMinutes: 30, minBookingMinutes: 60 };
+
+  it("takes the whole of a single gap", () => {
+    expect(widestRange([{ start: 12 * 60, end: 20 * 60 }], slot)).toEqual({ startTime: "12:00", endTime: "20:00" });
+  });
+
+  it("takes the longest gap, the earliest on a tie", () => {
+    const gaps = [
+      { start: 12 * 60, end: 14 * 60 },
+      { start: 15 * 60, end: 20 * 60 },
+      { start: 21 * 60, end: 23 * 60 },
+    ];
+    expect(widestRange(gaps, slot)).toEqual({ startTime: "15:00", endTime: "20:00" });
+    expect(widestRange(gaps.slice(0, 1).concat({ start: 18 * 60, end: 20 * 60 }), slot)).toEqual({
+      startTime: "12:00",
+      endTime: "14:00",
+    });
+  });
+
+  it("reaches midnight", () => {
+    expect(widestRange([{ start: 18 * 60, end: 1440 }], slot)).toEqual({ startTime: "18:00", endTime: "24:00" });
+  });
+
+  it("is null when nothing fits", () => {
+    expect(widestRange([], slot)).toBeNull();
+    expect(widestRange([{ start: 12 * 60, end: 12 * 60 + 30 }], slot)).toBeNull();
   });
 });

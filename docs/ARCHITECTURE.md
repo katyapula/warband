@@ -37,9 +37,9 @@ src/
     user/
   features/            # User actions (UI + server action)
     manage-club-days/  # activate / deactivate / edit hours
-    booking-form/      # create (member + admin) and admin edit modal
-    delete-booking/    # members their own, admins any (no Cancel)
-    review-booking/    # approve / admin comment
+    booking-form/      # book selected tables (member + admin); a table's edit modal (admin)
+    delete-booking/    # one booking, from My bookings (no Cancel)
+    table-selection/   # bottom panel on the day view: approve / delete on selected tables
     booker-search/     # member autocomplete
     edit-profile/
     manage-members/    # list, edit profiles, roles
@@ -65,9 +65,10 @@ inside a transaction.
 
 ### Preventing double booking
 
-Create and edit run in one transaction: lock the table's row
-(`SELECT … FROM "Table" WHERE id = $1 FOR UPDATE` via `$queryRaw`), load
-its blocking bookings for the day, run the rules, write. Bookings for the
+Create and edit run in one transaction: lock the tables' rows in id order
+(`SELECT … FROM "Table" WHERE id = ANY($1) ORDER BY id FOR UPDATE` via
+`$queryRaw`, `lockAndLoad`), load their blocking bookings for the dates,
+run the rules, write. Bookings for the
 same table are serialized; different tables don't wait on each other. No
 exclusion constraint (see `DOMAIN.md` → "Preventing double booking").
 
@@ -102,7 +103,7 @@ exclusion constraint (see `DOMAIN.md` → "Preventing double booking").
   `unstable_cache` and a tag: `getClubSettings` (`club-settings`),
   `listClubDays` (`club-days`), `listActiveTables` (`tables`). Every action
   that writes one of them calls `revalidateTag` with its tag. Booking writes
-  never read the cache: `lockAndCheck` reads the table and club day inside
+  never read the cache: `lockAndLoad` reads the tables and club days inside
   its transaction.
 - Never cache bookings, members or anything shaped per viewer.
 - `app/loading.tsx` shows a skeleton while any page loads.

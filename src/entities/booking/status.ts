@@ -33,15 +33,23 @@ export function isOnInactiveDay(b: TimedBooking, day: DayState, now: Date): bool
   return isBlocking(b, now) && !day?.isActive;
 }
 
-/** Pending (not expired), or blocking on an inactive day — from today onward. */
+/**
+ * Pending (not expired), blocking on an inactive day, or overlapping another
+ * booking (`overlaps`, see ./overlap) — from today onward.
+ */
 export function needsAttention(
   b: TimedBooking,
   day: DayState,
   now: Date,
   timeZone: string,
+  overlaps = false,
 ): boolean {
   if (dateInZone(timeZone, b.startsAt) < dateInZone(timeZone, now)) return false;
-  return (b.status === "PENDING" && !isExpired(b, now)) || isOnInactiveDay(b, day, now);
+  return (
+    (b.status === "PENDING" && !isExpired(b, now)) ||
+    isOnInactiveDay(b, day, now) ||
+    (overlaps && isBlocking(b, now))
+  );
 }
 
 export function initialStatus(actor: Actor): StoredStatus {

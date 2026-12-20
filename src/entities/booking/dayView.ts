@@ -1,5 +1,6 @@
 // What each role may see of a day's bookings (docs/ARCHITECTURE.md → "Data
 // visibility"). The repository calls this before anything reaches the UI.
+import { overlappingIds } from "./overlap";
 import {
   canApprove,
   canEdit,
@@ -58,6 +59,8 @@ export type DayBooking = {
   canEdit: boolean;
   /** Admins and the booker: blocking, but the day isn't active (⚠). */
   onInactiveDay: boolean;
+  /** Admins and the booker: overlaps another booking on the table («Перетин часу»). */
+  overlap: boolean;
 };
 
 /**
@@ -73,6 +76,7 @@ export function shapeDayBookings(
   day: DayState = { isActive: true },
 ): DayBooking[] {
   const isAdmin = viewer?.isAdmin ?? false;
+  const overlaps = overlappingIds(rows, now);
   return rows
     .filter((b) => isAdmin || isBlocking(b, now))
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
@@ -100,6 +104,7 @@ export function shapeDayBookings(
         canApprove: viewer !== null && canApprove(b, viewer, now),
         canEdit: viewer !== null && canEdit(b, viewer, now),
         onInactiveDay: seesDetails && isOnInactiveDay(b, day, now),
+        overlap: seesDetails && overlaps.has(b.id),
       };
     });
 }

@@ -92,14 +92,18 @@ An approved booking whose end time has passed.
 _Avoid_: Finished, done, past booking
 
 **Blocking booking**:
-An approved booking, or a pending one that hasn't expired; it prevents overlapping bookings on the same table.
+An approved booking, or a pending one that hasn't expired; it prevents members' overlapping bookings on the same table.
+
+**Overlap** (flag):
+A blocking booking that overlaps another blocking booking on the same table. Only admins can create one; it is saved and flagged, never refused (ADR 0003).
+_Avoid_: Conflict, double booking, clash
 
 **Admin comment**:
 A note an admin attaches to a booking (reason for editing, or a conflict), visible to the booker and admins.
 _Avoid_: Reason, status note
 
 **Needs attention**:
-Bookings an admin must act on: pending bookings and blocking bookings on inactive days, each counted once.
+Bookings an admin must act on: pending bookings, blocking bookings on inactive days, and overlapping bookings, each counted once.
 _Avoid_: Queue, inbox
 
 ## Views
@@ -116,8 +120,16 @@ _Avoid_: Date picker, month view, grid
 The week-at-a-time row of dates on narrow screens. Admins can also move it back into past days, read-only.
 _Avoid_: Date picker, calendar bar
 
+**Selection**:
+The table cards a signed-in member or admin has tapped on the day view. The **selection panel** at the bottom acts on all of them: book them for the same time, approve, delete.
+_Avoid_: Cart, basket, bulk mode
+
+**Edit modal** (of a table):
+What the pencil next to a table card opens (admins): every booking of that table on the day, edited and saved together.
+_Avoid_: Booking list, table details
+
 **Busy count**:
-The mark on an active day: active tables with at least one booking out of active tables ("5/9"), or **Full** when all have one. Counts pending and approved bookings; on past days, every booking that wasn't cancelled.
+The mark on an active day: active tables with at least one booking out of active tables ("5/9"); **Full** when all have one ("9/9", in bold; no word on screen). Counts pending and approved bookings; on past days, every booking that wasn't cancelled.
 _Avoid_: Occupancy, load
 
 ## Ukrainian UI terms
@@ -140,11 +152,13 @@ The app's UI is Ukrainian; code and docs stay English. Use these words on screen
 | Booking window | вікно бронювання |
 | Pending / Approved / Cancelled / Expired / Completed | Очікує / Підтверджено / Скасовано / Протерміновано / Завершено |
 | Delete (a booking) | Видалити |
+| Overlap | Перетин часу |
+| Selection panel: book / approve / delete / delete own | Забронювати / Підтвердити / Видалити / Видалити мої бронювання |
 | Blocking booking | (not shown on screen) |
 | Admin comment | коментар адміністратора |
 | Needs attention | Потребує уваги |
 | Month calendar / Day strip | календар / стрічка днів |
-| Busy count, **Full** | 5/9, **Зайнято** |
+| Busy count, **Full** | 5/9, **9/9** (bold) |
 
 "Гість" is the on-screen word for a walk-in even though English avoids
 "Guest": in Ukrainian it is the natural word and doesn't clash with

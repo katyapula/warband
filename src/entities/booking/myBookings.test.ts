@@ -81,4 +81,18 @@ describe("shapeMyBookings", () => {
       ["cancelled", false],
     ]);
   });
+
+  it("flags upcoming bookings another booking overlaps (Перетин часу)", () => {
+    const rows = [
+      row({ id: "over" }),
+      row({ id: "fine", startsAt: at("2026-11-22", 12), endsAt: at("2026-11-22", 14) }),
+      row({ id: "pastOver", startsAt: at("2026-11-19", 12), endsAt: at("2026-11-19", 14) }),
+    ];
+    const { upcoming, past } = shapeMyBookings(rows, active, me, now, KYIV, new Set(["over", "pastOver"]));
+    expect(upcoming.map((b) => [b.id, b.overlap])).toEqual([
+      ["over", true],
+      ["fine", false],
+    ]);
+    expect(past[0]!.overlap).toBe(false);
+  });
 });

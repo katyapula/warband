@@ -94,3 +94,17 @@ export function endChoices(gaps: Gap[], startTime: string, config: SlotRules): s
   for (let t = start + config.minBookingMinutes; t <= gap.end; t += config.slotStepMinutes) out.push(fromMinutes(t));
   return out;
 }
+
+/**
+ * The longest range the modal can offer: the first start and the last end of
+ * the longest gap (the earliest one on a tie). What the booking modals start
+ * with: the whole day, or what's left of it today. Null when nothing fits.
+ */
+export function widestRange(gaps: Gap[], config: SlotRules): { startTime: string; endTime: string } | null {
+  const fits = gaps.filter((g) => g.end - g.start >= config.minBookingMinutes);
+  const gap = fits.reduce<Gap | null>((best, g) => (!best || g.end - g.start > best.end - best.start ? g : best), null);
+  if (!gap) return null;
+  const startTime = startChoices([gap], config)[0];
+  const endTime = startTime ? endChoices([gap], startTime, config).at(-1) : undefined;
+  return startTime && endTime ? { startTime, endTime } : null;
+}

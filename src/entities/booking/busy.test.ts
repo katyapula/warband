@@ -92,7 +92,7 @@ describe("busyLabel", () => {
     expect(busyLabel({ taken: 5, total: 9, full: false })).toBe("5/9");
   });
 
-  it("reads Зайнято (full) when every table is taken", () => {
-    expect(busyLabel({ taken: 9, total: 9, full: true })).toBe("Зайнято");
+  it("reads taken/total on a full day too, with no word", () => {
+    expect(busyLabel({ taken: 9, total: 9, full: true })).toBe("9/9");
   });
 });
