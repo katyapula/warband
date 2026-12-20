@@ -49,7 +49,7 @@ _Last updated: 2026-12-05_
   day panel); `staleTimes` 30 s keeps visited days. Not yet checked in a
   browser. Next ideas: antd bundle
   (~600 kB first load on `/`), the async header blocking first paint.
-- **Delete replaces Cancel** (2026-12-05): on `admin-remove-booking` (from
+- **Delete replaces Cancel** (2026-12-05): merged (#19; was `admin-remove-booking`, from
   `perf-loading-caching`). Видалити with a confirmation modal
   deletes for good: members their own open bookings before start, admins
   any booking any time (also how they decline). `CANCELLED` stays for old
@@ -59,17 +59,16 @@ _Last updated: 2026-12-05_
   like members' (the pending badge now sits above the fold), and the admin
   Add modal has a Для іншого / Для себе switcher. Not checked in a browser.
 - **Slice 12, multi-table booking** (2026-12-20): built on
-  `slice-12-multi-table-booking` (from `admin-remove-booking`), pushed,
-  no PR yet. Decisions in
+  `slice-12-multi-table-booking`, PR open. Decisions in
   [`adr/0003-multi-table-booking.md`](./adr/0003-multi-table-booking.md).
   Day view: select table cards, bottom panel (Забронювати / Підтвердити /
   Видалити), admins' pencil opens a table's edit modal; admins may overlap
   (Перетин часу, counted in Needs attention). `npm run check` passes; the
   multi-table lock SQL was checked against the dev database (rolled back).
   Not yet checked signed in, as a member or an admin, in a browser.
-- **Branch stack** (all pushed, no PRs yet): `slice-11-month-calendar` →
-  `perf-loading-caching` → `admin-remove-booking` →
-  `slice-12-multi-table-booking`. Merge in that order.
+- **Branches:** slice 11 (#20), speed (#18) and Delete replaces Cancel
+  (#19) are merged into `main`. `slice-12-multi-table-booking` has `main`
+  merged in; its PR is open.
 - **Releasing a schema change:** Vercel doesn't run migrations. Run
   `prisma migrate deploy` against the production database before (or
   right as) the code that needs it reaches `main`.
@@ -91,7 +90,7 @@ Full scope per slice: [`PLAN.md`](./PLAN.md).
 | 8  | Admin review                | Done        |
 | 9  | Admin booking & edit        | Done        |
 | 10 | Conflicts                   | Done        |
-| 11 | Month calendar              | In progress |
+| 11 | Month calendar              | Done        |
 | 12 | Multi-table booking         | In progress |
 
 ## Loose ends
