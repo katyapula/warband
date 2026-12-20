@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { freeGaps } from "@/entities/booking/gaps";
 import { busyByDate } from "@/entities/booking/busy";
@@ -276,6 +277,11 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
               {isAdmin
                 ? "⚠ Цей день неактивний, але має бронювання. Перенесіть їх або залиште коментар (олівець біля столу), чи видаліть (оберіть столи й натисніть Видалити)."
                 : "⚠ Клуб закрив цей день уже після того, як ви забронювали. Адміністратор із цим розбереться; ви також можете видалити бронювання в «Мої бронювання»."}
+            </p>
+          )}
+          {!member && canBook && tables.length > 0 && (
+            <p style={muted}>
+              <Link href={`/signin?callbackUrl=${encodeURIComponent(`/?date=${date}`)}`}>Увійдіть</Link>, щоб забронювати стіл.
             </p>
           )}
           {(isActive || tables.length > 0) && (

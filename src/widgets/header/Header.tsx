@@ -10,6 +10,7 @@ export async function Header() {
   const attention = admin ? await getAttentionSummary(new Date(), getConfig().clubTimeZone) : null;
 
   const links: NavLink[] = [
+    { href: "/", label: "Всі бронювання" },
     { href: "/about", label: "Про клуб" },
     ...(member ? [{ href: "/my-bookings", label: "Мої бронювання" }] : []),
     ...(admin ? [{ href: "/admin", label: "Адміністрування" }] : []),

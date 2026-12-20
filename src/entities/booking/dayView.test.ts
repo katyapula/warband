@@ -28,10 +28,14 @@ const expired = row({ id: "expired", status: "PENDING", startsAt: new Date("2026
 const all = [walkIn, memberBooking, ownBooking, cancelled, expired];
 
 describe("shapeDayBookings", () => {
-  it("shows visitors blocking bookings only, all as Booked, in time order", () => {
+  it("shows visitors blocking bookings only, with usernames like members (walk-ins as Booked), in time order", () => {
     const out = shapeDayBookings(all, null, now);
-    expect(out.map((b) => b.id)).toEqual(["own", "member", "walkin"]);
-    expect(out.every((b) => b.label === "Заброньовано")).toBe(true);
+    expect(out.map((b) => [b.id, b.label])).toEqual([
+      ["own", "me"],
+      ["member", "orkboy"],
+      ["walkin", "Заброньовано"],
+    ]);
+    expect(out.every((b) => !b.isOwn)).toBe(true);
     expect(out.every((b) => b.status === null && b.note === null && b.walkInContact === null)).toBe(true);
   });
 
