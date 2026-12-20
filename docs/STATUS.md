@@ -59,8 +59,8 @@ _Last updated: 2026-12-05_
   like members' (the pending badge now sits above the fold), and the admin
   Add modal has a Для іншого / Для себе switcher. Not checked in a browser.
 - **Slice 12, multi-table booking** (2026-12-20): built on
-  `slice-12-multi-table-booking` (from `admin-remove-booking`), not
-  committed. Decisions in
+  `slice-12-multi-table-booking` (from `admin-remove-booking`), pushed,
+  no PR yet. Decisions in
   [`adr/0003-multi-table-booking.md`](./adr/0003-multi-table-booking.md).
   Day view: select table cards, bottom panel (Забронювати / Підтвердити /
   Видалити), admins' pencil opens a table's edit modal; admins may overlap
@@ -69,7 +69,7 @@ _Last updated: 2026-12-05_
   Not yet checked signed in, as a member or an admin, in a browser.
 - **Branch stack** (all pushed, no PRs yet): `slice-11-month-calendar` →
   `perf-loading-caching` → `admin-remove-booking` →
-  `slice-12-multi-table-booking` (local only). Merge in that order.
+  `slice-12-multi-table-booking`. Merge in that order.
 - **Releasing a schema change:** Vercel doesn't run migrations. Run
   `prisma migrate deploy` against the production database before (or
   right as) the code that needs it reaches `main`.
