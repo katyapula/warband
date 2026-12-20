@@ -20,7 +20,7 @@ Booking several tables creates one ordinary `Booking` row per table in a single 
 
 6. **Tapping a table card selects it** (highlighted); tapping again deselects. That is the only way to clear it: no «Зняти вибір» button, the club has few tables. Taps on links inside a card don't toggle it.
 7. **Every table can be selected**, full or not. Availability isn't checked while choosing times: the booking modal offers the day's hours, and the server checks every selected table when the booker presses Забронювати (decision 2).
-8. **Who and when.** Members: active days from today to the end of the window. Admins: any day. Visitors can't select (they keep the sign-in hint).
+8. **Who and when.** Members: active days from today to the end of the window. Admins: any day. Visitors can't select; they get a sign-in hint ([ADR 0004](./0004-visitors-see-bookers.md)).
 9. **Switching the day clears the selection.**
 10. **Same interaction on desktop and phones.**
 

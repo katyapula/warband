@@ -11,7 +11,8 @@ import { AuthButton, type AuthMember } from "./AuthButton";
 export type NavLink = { href: string; label: string };
 export type Attention = { count: number; nextDate: string | null } | null;
 
-const isCurrent = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+const isCurrent = (pathname: string, href: string) =>
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
 /** The dark top bar. Below 720px the links move into a menu drawer (see globals.css). */
 export function HeaderBar({

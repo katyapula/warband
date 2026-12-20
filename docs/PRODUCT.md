@@ -12,8 +12,8 @@ details.
 
 | Role    | Who                       | Can do                                                                 |
 | ------- | ------------------------- | ---------------------------------------------------------------------- |
-| Visitor | Not signed in             | See club info and booked times on active days (no names, no actions)   |
-| Member  | Signed in with Google     | Everything a visitor can + see bookers' usernames; create and delete own bookings; edit own profile |
+| Visitor | Not signed in             | See club info and bookings on active days with bookers' usernames, as members do ([ADR 0004](./adr/0004-visitors-see-bookers.md)); no actions |
+| Member  | Signed in with Google     | Everything a visitor can + create and delete own bookings; edit own profile |
 | Admin   | Member with the admin role | Everything a member can + activate/deactivate days, approve/edit/delete any booking, book for anyone, manage members, tables and club settings, browse past days |
 
 ## Scope (v1)
@@ -43,7 +43,8 @@ details.
 
 ### Day view (Home)
 
-- Home is the day view, at `/?date=YYYY-MM-DD`. Days are picked from a
+- Home is the day view, at `/?date=YYYY-MM-DD`; the header's first link,
+  **Всі бронювання**, leads there for every role. Days are picked from a
   **month calendar** (weeks start on Monday; navigation only). Dates run
   from today to the end of the booking window; dates outside it are
   greyed out and can't be picked. Admins can also go back into past days
@@ -83,8 +84,9 @@ details.
   role sees and can do:
 
 **Visitor**
-- Active day: tables with their booked times, each shown as "Booked". No
-  names, no buttons.
+- Active day: tables with bookers' usernames, as members see them; walk-in
+  bookings show as "Booked". No selection, no buttons. On days members can
+  book, a line «Увійдіть, щоб забронювати стіл.» links to sign-in.
 - Inactive day: "Sorry, Warband is chilling today, see you next time".
 
 **Member**

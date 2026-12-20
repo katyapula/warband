@@ -158,6 +158,7 @@ The app's UI is Ukrainian; code and docs stay English. Use these words on screen
 | Admin comment | коментар адміністратора |
 | Needs attention | Потребує уваги |
 | Month calendar / Day strip | календар / стрічка днів |
+| Day view (nav link to Home) | Всі бронювання |
 | Busy count, **Full** | 5/9, **9/9** (bold) |
 
 "Гість" is the on-screen word for a walk-in even though English avoids

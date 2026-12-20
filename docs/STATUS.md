@@ -4,7 +4,7 @@ The hand-off note between sessions. Read it at the start of a session; update
 it at the end of one (or whenever a slice changes state). Keep it short:
 what's true *now* and what to do next. History lives in git.
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-20_
 
 ## Now
 
@@ -58,17 +58,22 @@ _Last updated: 2026-12-05_
   inactive tables). Same branch: admins' own-booking days are highlighted
   like members' (the pending badge now sits above the fold), and the admin
   Add modal has a Для іншого / Для себе switcher. Not checked in a browser.
-- **Slice 12, multi-table booking** (2026-12-20): built on
-  `slice-12-multi-table-booking`, PR open. Decisions in
+- **Slice 12, multi-table booking** (2026-12-20): merged to `main` (#21). Decisions in
   [`adr/0003-multi-table-booking.md`](./adr/0003-multi-table-booking.md).
   Day view: select table cards, bottom panel (Забронювати / Підтвердити /
   Видалити), admins' pencil opens a table's edit modal; admins may overlap
   (Перетин часу, counted in Needs attention). `npm run check` passes; the
   multi-table lock SQL was checked against the dev database (rolled back).
   Not yet checked signed in, as a member or an admin, in a browser.
-- **Branches:** slice 11 (#20), speed (#18) and Delete replaces Cancel
-  (#19) are merged into `main`. `slice-12-multi-table-booking` has `main`
-  merged in; its PR is open.
+- **Visitors see bookers + «Всі бронювання»** (2026-12-20): on
+  `visitor-view-and-nav`, PR open. Visitors see usernames like members
+  (walk-ins stay «Заброньовано»), a sign-in hint on bookable days, `/` is
+  `noindex`; the header's first link «Всі бронювання» goes to `/` for every
+  role. Decisions in [`adr/0004-visitors-see-bookers.md`](./adr/0004-visitors-see-bookers.md).
+  `npm run check` passes. Not yet checked in a browser.
+- **Branches:** slices 11 (#20) and 12 (#21), speed (#18) and Delete
+  replaces Cancel (#19) are merged into `main`. `visitor-view-and-nav` is
+  open.
 - **Releasing a schema change:** Vercel doesn't run migrations. Run
   `prisma migrate deploy` against the production database before (or
   right as) the code that needs it reaches `main`.
@@ -91,7 +96,7 @@ Full scope per slice: [`PLAN.md`](./PLAN.md).
 | 9  | Admin booking & edit        | Done        |
 | 10 | Conflicts                   | Done        |
 | 11 | Month calendar              | Done        |
-| 12 | Multi-table booking         | In progress |
+| 12 | Multi-table booking         | Done        |
 
 ## Loose ends
 
