@@ -130,18 +130,19 @@ Computed at read time, never stored
 
 A **blocking booking** is `APPROVED`, or `PENDING` and not expired.
 
-One flag, on a blocking booking, computed from its date's `ClubDay`:
+Two flags, on a blocking booking:
 
 | Flag                | Condition                                         | Shown to       |
 | ------------------- | ------------------------------------------------- | -------------- |
-| **On inactive day** | the day has no `ClubDay` or `isActive = false`    | Admins, booker |
+| **On inactive day** | its date has no `ClubDay` or `isActive = false`   | Admins, booker |
+| **Overlap** (Перетин часу) | it overlaps another blocking booking on the same table (`overlap.ts`, [ADR 0003](./adr/0003-multi-table-booking.md)) | Admins, booker |
 
 A booking left outside a day's hours after the hours were narrowed is not
 flagged; the admin saw it in the confirmation when changing the hours.
 
 **Needs attention** = bookings from today onward that are pending (not
-expired) **or** blocking on an inactive day. The count is of distinct
-bookings: one that is both counts once.
+expired), blocking on an inactive day, **or** overlapping. The count is of
+distinct bookings: one that is several counts once.
 
 ## Business rules
 
@@ -156,19 +157,28 @@ A new booking is valid only if **all** hold:
 5. `startsAt`/`endsAt` lie within that day's current hours, on the same
    date.
 6. Times align to `SLOT_STEP_MINUTES`; duration ≥ `MIN_BOOKING_MINUTES`.
-7. No other blocking booking on the same table overlaps
+7. **Members only:** no other blocking booking on the same table overlaps
    (`existing.startsAt < new.endsAt && new.startsAt < existing.endsAt`).
+   Admins may overlap; the bookings get the Overlap flag
+   ([ADR 0003](./adr/0003-multi-table-booking.md)).
 
 "Whole day" in the modal only fills in the day's `openTime`–`closeTime`;
 the booking is checked and stored like any other.
 
-There are no overrides — admins go through the same checks.
+Apart from rule 7, there are no overrides — admins go through the same checks.
+
+**Several tables** ([ADR 0003](./adr/0003-multi-table-booking.md)): one
+request books the same date and time on every selected table, all or none.
+Each table is checked on its own; if any fails, nothing is written. The
+result is one ordinary booking per table, independent afterwards.
 
 ### Preventing double booking
 
 The overlap check and the write run in one transaction that first locks the
-table's row (`SELECT … FROM "Table" WHERE id = $1 FOR UPDATE`). Concurrent
-bookings for the same table therefore run one after the other. No database
+tables' rows (`SELECT … FROM "Table" WHERE id = ANY($1) ORDER BY id FOR
+UPDATE`). Concurrent bookings for the same table therefore run one after the
+other; locking in id order keeps two requests on overlapping sets of tables
+from deadlocking. No database
 exclusion constraint: it couldn't tell an expired pending booking (stored as
 `PENDING`) from a blocking one.
 
@@ -180,7 +190,10 @@ exclusion constraint: it couldn't tell an expired pending booking (stored as
 | Book for a member or walk-in | No                                       | Yes → `APPROVED`                          |
 | Edit booking                 | No                                       | Any pending/approved, before start; status kept |
 | Delete booking (for good)    | Own, pending/approved, before start      | Any booking, any state, any time          |
+| Delete on selected tables    | Own (as above) on those tables that day  | Every booking on those tables that day    |
 | Approve                      | No                                       | Pending, not expired                      |
+| Approve on selected tables   | No                                       | Every pending, not expired, on those tables that day |
+| Book several tables at once  | Yes → `PENDING`, no overlap              | Yes → `APPROVED`, may overlap             |
 | Set admin comment            | No                                       | Any booking, any time                     |
 | Activate / deactivate / change hours of a day | No                      | Today → end of window                     |
 
@@ -188,8 +201,12 @@ exclusion constraint: it couldn't tell an expired pending booking (stored as
 
 - Editable: table, date, start/end time, note, walk-in name/contact. The
   member of a booking can't be changed.
+- Edits happen in a table's edit modal: every booking of the table on the
+  day, plus the ones marked for deletion, saved in one transaction, all or
+  none. Bookings that can't be edited (started, expired, completed,
+  cancelled) only take the admin comment.
 - An edit that changes table, date or time is re-validated with all the
-  booking checks (rule 7 ignores the booking itself). An edit that changes
+  booking checks except rule 7 (admins may overlap). An edit that changes
   only the note or walk-in details skips them, so a flagged booking can
   still be annotated without moving it.
 - Status is unchanged. No change history.

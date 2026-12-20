@@ -13,6 +13,8 @@ export type DayMarks = {
   pendingCounts: Map<string, number>;
   /** Admins only: inactive days that still have bookings (⚠). */
   warnDates: Set<string>;
+  /** Admins only: days with overlapping bookings (⚠, docs/adr/0003). */
+  overlapDates: Set<string>;
 };
 
 export const dayHref = (date: string) => `/?date=${date}`;
@@ -29,6 +31,7 @@ export function dayLabel(date: string, marks: DayMarks, today: string): string {
     marks.ownDates.has(date) && "у вас є бронювання",
     pending > 0 && `${count(pending, ["бронювання очікує", "бронювання очікують", "бронювань очікують"])}`,
     marks.warnDates.has(date) && "неактивний день із бронюваннями",
+    marks.overlapDates.has(date) && "є перетин часу",
   ]
     .filter(Boolean)
     .join(", ");
@@ -56,7 +59,7 @@ export function DayCellMarks({ date, marks }: { date: string; marks: DayMarks })
           {pending}
         </span>
       )}
-      {marks.warnDates.has(date) && (
+      {(marks.warnDates.has(date) || marks.overlapDates.has(date)) && (
         <span aria-hidden className="wb-day-warn">
           ⚠
         </span>

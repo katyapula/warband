@@ -2,11 +2,10 @@ import { redirect } from "next/navigation";
 import { freeGaps } from "@/entities/booking/gaps";
 import { busyByDate } from "@/entities/booking/busy";
 import { inactiveDatesWithBookings } from "@/entities/booking/conflicts";
-import type { TimedBooking } from "@/entities/booking/status";
+import { overlapDates } from "@/entities/booking/overlap";
 import {
   listBlockingInRange,
   listCountedBookings,
-  listBlockingOnDate,
   listDayBookings,
   listOwnBookingDates,
   listPendingCounts,
@@ -25,7 +24,7 @@ import {
 import { getClubSettings, listClubDays } from "@/entities/club/repository";
 import { listActiveTables } from "@/entities/table/repository";
 import { listBookerOptions, listMemberProfilesBookedOn } from "@/entities/user/repository";
-import type { MemberCard } from "@/entities/user/ui/MemberCardModal";
+import type { MemberCard } from "@/entities/user/ui/MemberCard";
 import { ClubDayControls } from "@/features/manage-club-days/ClubDayControls";
 import { getConfig } from "@/shared/config";
 import { getMember } from "@/shared/lib/auth/session";
@@ -37,7 +36,7 @@ import { DayPicker } from "@/widgets/day-picker/DayPicker";
 import type { DayMarks } from "@/widgets/day-picker/dayMarks";
 import { DayStrip } from "@/widgets/day-picker/DayStrip";
 import { MonthCalendar } from "@/widgets/day-picker/MonthCalendar";
-import { DayTables, type AddContext, type AdminContext, type DayTable } from "./DayTables";
+import { DayTables, type AdminContext, type BookContext, type DayTable } from "./DayTables";
 
 const muted = { margin: 0, opacity: 0.65 } as const;
 const warning = {
@@ -94,15 +93,17 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
   const day = shownDays.find((d) => d.date === date) ?? null;
   const isActive = day?.isActive ?? false;
   const isPast = date < today;
-  // Members add their own bookings on active days; admins use the admin modal.
-  const canAdd = member !== null && !isAdmin && isActive;
+  // Забронювати works on active days from today to the end of the window (docs/adr/0003).
+  const canBook = isActive && canChangeDay(date, today, bookingWindowDays);
+  // Members select tables only where they can book; admins on any day.
+  const selectable = member !== null && (isAdmin || canBook);
   // Active day: everyone sees the tables. Inactive day: admins see tables
   // that still have bookings, members their own bookings (⚠), visitors nothing.
   const showDay = isActive || viewer !== null;
   const tableIds = tableRows.map((t) => t.id);
 
   // Round 2: every remaining query at once.
-  const [ownDates, pendingCounts, blockingShown, counted, allBookings, blocking, profiles, bookers] = await Promise.all([
+  const [ownDates, pendingCounts, blockingShown, counted, allBookings, profiles, bookers] = await Promise.all([
     member // admins too: an admin can book for themselves
       ? listOwnBookingDates({ userId: member.id, first, last, now, timeZone })
       : new Set<string>(),
@@ -112,9 +113,8 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
     showDay
       ? listDayBookings({ date, tableIds, viewer, now, timeZone, day: day ? { isActive: day.isActive } : null })
       : [],
-    canAdd ? listBlockingOnDate({ date, tableIds, now, timeZone }) : new Map<string, TimedBooking[]>(),
     isAdmin && showDay ? listMemberProfilesBookedOn({ date, tableIds, timeZone }) : [],
-    isAdmin && isActive ? listBookerOptions() : [],
+    isAdmin && canBook ? listBookerOptions() : [],
   ]);
   const activeDates = new Set(shownDays.filter((d) => d.isActive).map((d) => d.date));
   const marks: DayMarks = {
@@ -128,6 +128,7 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
       now,
       timeZone,
     ),
+    overlapDates: overlapDates(blockingShown, now, timeZone),
   };
   let tables: DayTable[] = [];
   let members: Record<string, MemberCard> = {};
@@ -144,10 +145,6 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
     );
     tables = shown.map((t) => ({
       ...t,
-      gaps:
-        canAdd && day
-          ? freeGaps({ date, hours: day, bookings: blocking.get(t.id) ?? [], now, config: bookingConfig })
-          : [],
       bookings: bookings
         .filter((b) => b.tableId === t.id)
         .map((b) => ({
@@ -161,27 +158,34 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
           note: b.note,
           walkInContact: b.walkInContact,
           adminComment: b.adminComment,
-          canDelete: b.canDelete,
-          canApprove: b.canApprove,
           canEdit: b.canEdit,
           onInactiveDay: b.onInactiveDay,
+          overlap: b.overlap,
         })),
     }));
   }
   const admin: AdminContext = isAdmin
     ? {
-        date,
-        canAdd: isActive && canChangeDay(date, today, bookingWindowDays),
+        tables: tableRows.map((t) => ({ id: t.id, name: t.name })),
         dates: upcomingActive,
+        hoursByDate: Object.fromEntries(
+          upcoming.filter((d) => d.isActive).map((d) => [d.date, { openTime: d.openTime, closeTime: d.closeTime }]),
+        ),
         bookers,
         selfId: member!.id, // isAdmin implies a member
         rules: { slotStepMinutes, minBookingMinutes },
       }
     : null;
   const dateLabel = formatDate(date, { weekday: "long", day: "numeric", month: "long" });
-  const add: AddContext =
-    canAdd && day
-      ? { date, dateLabel, hours: { openTime: day.openTime, closeTime: day.closeTime }, rules: { slotStepMinutes, minBookingMinutes } }
+  const book: BookContext =
+    canBook && day
+      ? {
+          dateLabel,
+          hours: { openTime: day.openTime, closeTime: day.closeTime },
+          // Other bookings aren't taken out: the server checks every selected table.
+          gaps: freeGaps({ date, hours: day, bookings: [], now, config: bookingConfig }),
+          rules: { slotStepMinutes, minBookingMinutes },
+        }
       : null;
 
   const { info } = settings;
@@ -270,15 +274,19 @@ export async function DayView({ dateParam }: { dateParam: string | string[] | un
           {!isActive && tables.length > 0 && (
             <p role="note" style={warning}>
               {isAdmin
-                ? "⚠ Цей день неактивний, але має бронювання. Перенесіть їх (Редагувати), видаліть або залиште коментар адміністратора."
-                : "⚠ Клуб закрив цей день уже після того, як ви забронювали. Адміністратор із цим розбереться; ви також можете видалити бронювання."}
+                ? "⚠ Цей день неактивний, але має бронювання. Перенесіть їх або залиште коментар (олівець біля столу), чи видаліть (оберіть столи й натисніть Видалити)."
+                : "⚠ Клуб закрив цей день уже після того, як ви забронювали. Адміністратор із цим розбереться; ви також можете видалити бронювання в «Мої бронювання»."}
             </p>
           )}
           {(isActive || tables.length > 0) && (
             <DayTables
+              // A new day starts with nothing selected.
+              key={date}
               tables={tables}
+              date={date}
               isAdmin={isAdmin}
-              add={add}
+              selectable={selectable}
+              book={book}
               admin={admin}
               members={members}
             />

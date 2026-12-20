@@ -90,6 +90,12 @@ describe("checkBooking", () => {
     expect(errorsOf(checkBooking({ ...request, endTime: "18:30" }, ctx({ existing: [pending] })))).toEqual(["OVERLAP"]);
   });
 
+  it("lets admins overlap, keeping every other check (ADR 0003)", () => {
+    expect(checkBooking({ ...request, endTime: "18:30" }, ctx({ existing: [evening], allowOverlap: true })).ok).toBe(true);
+    const r = checkBooking({ ...request, startTime: "11:00" }, ctx({ existing: [evening], allowOverlap: true }));
+    expect(errorsOf(r)).toEqual(["OUTSIDE_HOURS"]);
+  });
+
   it("reports every broken rule, not just the first", () => {
     const r = checkBooking({ ...request, startTime: "11:15" }, ctx({ table: null }));
     expect(errorsOf(r)).toEqual(expect.arrayContaining(["TABLE_INACTIVE", "OUTSIDE_HOURS", "OFF_STEP"]));

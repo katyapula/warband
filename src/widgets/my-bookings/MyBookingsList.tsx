@@ -28,6 +28,11 @@ function BookingRow({ b }: { b: MyBooking }) {
             ⚠ У неактивний день
           </BrandTag>
         )}
+        {b.overlap && (
+          <BrandTag tone="brass" title="Час цього бронювання перетинається з іншим на цьому столі. Адміністратор із цим розбереться.">
+            Перетин часу
+          </BrandTag>
+        )}
         {b.canDelete && (
           <span style={{ marginLeft: "auto" }}>
             <DeleteBookingButton bookingId={b.id} who={`${day}, ${b.time}, ${b.tableName}`} />

@@ -227,11 +227,9 @@ a.wb-strip-today:focus-visible {
   line-height: 14px;
   font-variant-numeric: tabular-nums;
 }
+/* Full day: "9/9" in bold, apart from the others without relying on colour. */
 .wb-day-busy[data-full] {
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 10px;
 }
 /* Own booking (members and admins): green tint and border, plus a folded corner so it
    doesn't rely on colour alone. No overflow: hidden here: the admin pending badge
@@ -506,4 +504,10 @@ a.wb-strip-today:focus-visible {
 .wb-strip-arrow,
 .wb-strip-today {
   position: relative;
+}
+
+/* Day view: selectable table cards (docs/adr/0003) */
+.wb-table-card:focus-visible {
+  outline: 2px solid var(--wb-accent);
+  outline-offset: 2px;
 }

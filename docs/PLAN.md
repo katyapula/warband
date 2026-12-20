@@ -53,6 +53,7 @@ Feature slices after the release branch from `main` and merge back into it.
 | #  | Slice                    | Includes                                                                                     | Depends on |
 | -- | ------------------------ | -------------------------------------------------------------------------------------------- | ---------- |
 | 11 | Month calendar           | Month calendar replaces the week strip on wide screens (calendar left, day right); narrow screens keep the strip plus a Month button; busy count ("5/9" / Full) on calendar and strip, past days count non-cancelled bookings; per-table timeline bar removed | 10 |
+| 12 | Multi-table booking      | [ADR 0003](./adr/0003-multi-table-booking.md): select table cards, bottom panel (book / approve / delete on the selected tables), all-or-none booking of several tables; cards lose their buttons; admins' pencil opens a table's edit modal (all its bookings, one Save); admins may overlap, flagged Перетин часу and counted in Needs attention | 11 |
 
 ## Not in v1
 

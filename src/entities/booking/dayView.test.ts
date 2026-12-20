@@ -106,4 +106,14 @@ describe("shapeDayBookings", () => {
     expect(shapeDayBookings(all, null, now, null).some((b) => b.onInactiveDay)).toBe(false);
     expect(shapeDayBookings(all, { id: "admin", isAdmin: true }, now, { isActive: true }).some((b) => b.onInactiveDay)).toBe(false);
   });
+
+  it("flags overlapping bookings (Перетин часу) for admins and the booker", () => {
+    const mine = row({ id: "mine", userId: "me", username: "me", startsAt: later(13), endsAt: later(15) });
+    const rows = [memberBooking, mine, cancelled];
+    const ids = (viewer: Parameters<typeof shapeDayBookings>[1]) =>
+      shapeDayBookings(rows, viewer, now).filter((b) => b.overlap).map((b) => b.id);
+    expect(ids({ id: "admin", isAdmin: true })).toEqual(["member", "mine"]);
+    expect(ids({ id: "me", isAdmin: false })).toEqual(["mine"]);
+    expect(ids(null)).toEqual([]);
+  });
 });

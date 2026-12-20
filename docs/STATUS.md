@@ -36,7 +36,7 @@ _Last updated: 2026-12-05_
   on `slice-11-month-calendar`. No i18n library: text is in
   place. Dates via `formatDate` (uk-UA), plurals via
   `shared/lib/plural`, antd `uk_UA` locale, `<html lang="uk">`. Terms in
-  `GLOSSARY.md` → "Ukrainian UI terms" (walk-in = Гість, Full = Зайнято,
+  `GLOSSARY.md` → "Ukrainian UI terms" (walk-in = Гість, Full = bold 9/9,
   Expired = Протерміновано, polite «ви»). Not yet checked by signing in
   as a member or admin in a browser. The app icon and social card PNG still
   show the English tagline.
@@ -49,7 +49,7 @@ _Last updated: 2026-12-05_
   day panel); `staleTimes` 30 s keeps visited days. Not yet checked in a
   browser. Next ideas: antd bundle
   (~600 kB first load on `/`), the async header blocking first paint.
-- **Delete replaces Cancel** (2026-12-05): on `admin-remove-booking` (from
+- **Delete replaces Cancel** (2026-12-05): merged (#19; was `admin-remove-booking`, from
   `perf-loading-caching`). Видалити with a confirmation modal
   deletes for good: members their own open bookings before start, admins
   any booking any time (also how they decline). `CANCELLED` stays for old
@@ -58,8 +58,17 @@ _Last updated: 2026-12-05_
   inactive tables). Same branch: admins' own-booking days are highlighted
   like members' (the pending badge now sits above the fold), and the admin
   Add modal has a Для іншого / Для себе switcher. Not checked in a browser.
-- **Branch stack** (all pushed, no PRs yet): `slice-11-month-calendar` →
-  `perf-loading-caching` → `admin-remove-booking`. Merge in that order.
+- **Slice 12, multi-table booking** (2026-12-20): built on
+  `slice-12-multi-table-booking`, PR open. Decisions in
+  [`adr/0003-multi-table-booking.md`](./adr/0003-multi-table-booking.md).
+  Day view: select table cards, bottom panel (Забронювати / Підтвердити /
+  Видалити), admins' pencil opens a table's edit modal; admins may overlap
+  (Перетин часу, counted in Needs attention). `npm run check` passes; the
+  multi-table lock SQL was checked against the dev database (rolled back).
+  Not yet checked signed in, as a member or an admin, in a browser.
+- **Branches:** slice 11 (#20), speed (#18) and Delete replaces Cancel
+  (#19) are merged into `main`. `slice-12-multi-table-booking` has `main`
+  merged in; its PR is open.
 - **Releasing a schema change:** Vercel doesn't run migrations. Run
   `prisma migrate deploy` against the production database before (or
   right as) the code that needs it reaches `main`.
@@ -81,16 +90,23 @@ Full scope per slice: [`PLAN.md`](./PLAN.md).
 | 8  | Admin review                | Done        |
 | 9  | Admin booking & edit        | Done        |
 | 10 | Conflicts                   | Done        |
-| 11 | Month calendar              | In progress |
+| 11 | Month calendar              | Done        |
+| 12 | Multi-table booking         | In progress |
 
 ## Loose ends
 
+- **Whole-project review** (2026-12-05, at `70f6caa`): findings in
+  [`REVIEW-2026-12-05.md`](./REVIEW-2026-12-05.md), not yet triaged.
+  Worst spec gap: re-activating a day skips the narrowing confirmation.
+  Quick wins: stale "Cancel" wording (comments, `PLAN.md` slices 6–8) and
+  stale loose ends below.
 - **Blocking in queries:** `blockingWhere(now)` in
   `entities/booking/repository.ts` is the Prisma twin of `isBlocking`;
   every query for blocking bookings uses it.
-- **Every booking write** goes through `lockAndCheck` in
-  `entities/booking/repository.ts` (locks the table row, loads the day
-  and blocking bookings). New writes that move a booking must use it.
+- **Every booking write** goes through `lockAndLoad` in
+  `entities/booking/repository.ts` (locks the tables' rows in id order,
+  loads the days and blocking bookings). New writes that move a booking
+  must use it.
 - **Admin booker list** is loaded whole into the admin day view
   (`listBookerOptions`); fine for one club, switch to a search action if
   members grow into the thousands.

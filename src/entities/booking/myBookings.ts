@@ -32,6 +32,8 @@ export type MyBooking = {
   note: string | null;
   adminComment: string | null;
   onInactiveDay: boolean;
+  /** Upcoming only: another booking on the table overlaps it («Перетин часу»). */
+  overlap: boolean;
   canDelete: boolean;
 };
 
@@ -45,6 +47,8 @@ export function shapeMyBookings(
   actor: Actor,
   now: Date,
   timeZone: string,
+  /** Ids of the member's bookings that overlap another booking (see ./overlap). */
+  overlapIds: Set<string> = new Set(),
 ): { upcoming: MyBooking[]; past: MyBooking[] } {
   const shaped = [...rows]
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
@@ -61,6 +65,7 @@ export function shapeMyBookings(
           note: b.note,
           adminComment: b.adminComment,
           onInactiveDay: !(now >= b.endsAt) && isOnInactiveDay(b, days.get(date) ?? null, now),
+          overlap: !(now >= b.endsAt) && overlapIds.has(b.id),
           canDelete: canDelete(b, actor, now),
         } satisfies MyBooking,
       };
