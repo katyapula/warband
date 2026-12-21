@@ -110,11 +110,11 @@ exclusion constraint (see `DOMAIN.md` → "Preventing double booking").
 
 ### Data visibility
 
-- Day query for visitors returns only table + time ranges.
-- Signed-in members also get usernames of member bookings; walk-in
-  bookings come back as time ranges only. Status and admin comment only on
-  their own bookings.
-- Walk-in name and contact, profiles (except username) and admin notes are
+- Day query for visitors and members returns the same bookings: time
+  range, who booked (username or walk-in name) and status
+  ([ADR 0004](./adr/0004-visitors-see-bookers.md)). Note and admin comment
+  only on the member's own bookings.
+- Walk-in contact, profiles (except username) and admin notes are
   only returned to admins (and profiles to their owner). Shape this in the
   query layer, not the UI.
 
