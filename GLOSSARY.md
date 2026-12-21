@@ -5,7 +5,7 @@ Warband is the booking app for a single wargaming club: members reserve gaming t
 ## People
 
 **Visitor**:
-Someone using the app without signing in. Can see availability but not who booked.
+Someone using the app without signing in. Sees bookings as a member does, but must sign in to book.
 _Avoid_: Guest, anonymous user
 
 **Member**:
