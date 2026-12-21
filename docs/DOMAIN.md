@@ -46,7 +46,7 @@ model Booking {
 
   // Exactly one of: member booking (userId) or walk-in booking (walkInName)
   userId        String?
-  walkInName    String?      // admins only
+  walkInName    String?      // shown to everyone (ADR 0004)
   walkInContact String?      // admins only
 
   createdAt    DateTime      @default(now())

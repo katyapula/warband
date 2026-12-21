@@ -12,7 +12,7 @@ details.
 
 | Role    | Who                       | Can do                                                                 |
 | ------- | ------------------------- | ---------------------------------------------------------------------- |
-| Visitor | Not signed in             | See club info and bookings on active days with bookers' usernames, as members do ([ADR 0004](./adr/0004-visitors-see-bookers.md)); no actions |
+| Visitor | Not signed in             | See club info and bookings on active days as members do: who booked and the status ([ADR 0004](./adr/0004-visitors-see-bookers.md)); can't book until signed in |
 | Member  | Signed in with Google     | Everything a visitor can + create and delete own bookings; edit own profile |
 | Admin   | Member with the admin role | Everything a member can + activate/deactivate days, approve/edit/delete any booking, book for anyone, manage members, tables and club settings, browse past days |
 
@@ -84,15 +84,16 @@ details.
   role sees and can do:
 
 **Visitor**
-- Active day: tables with bookers' usernames, as members see them; walk-in
-  bookings show as "Booked". No selection, no buttons. On days members can
+- Active day: the same bookings members see: who booked (username, or the
+  walk-in's name with «Гість») and the status (Очікує / Підтверджено). No
+  selection, no buttons. On days members can
   book, a line «Увійдіть, щоб забронювати стіл.» links to sign-in.
 - Inactive day: "Sorry, Warband is chilling today, see you next time".
 
 **Member**
-- Active day: tables with bookers' usernames; walk-in bookings show as
-  "Booked". Own bookings carry a Pending/Approved tag and, if set, the
-  admin comment.
+- Active day: tables with who booked (username, or walk-in name with
+  «Гість») and each booking's Pending/Approved tag. Own bookings carry
+  «Ви» and, if set, the note and admin comment.
 - Selection on active days from today to the end of the window. Panel:
   **Забронювати** (booking modal for the selected tables) and **Видалити
   мої бронювання** (their own pending/approved bookings on those tables that
@@ -207,7 +208,7 @@ PENDING ──approve──▶ APPROVED
 
   | Field         | Required | Visible to              | Notes                                   |
   | ------------- | -------- | ----------------------- | --------------------------------------- |
-  | Username      | Yes      | Everyone signed in      | Unique; prefilled from Google; shown on the day view |
+  | Username      | Yes      | Everyone (visitors too) | Unique; prefilled from Google; shown on the day view |
   | Email         | Yes      | Member, admins          | Sign-in key; can't be changed           |
   | Full name     | No       | Member, admins          |                                         |
   | Phone         | No       | Member, admins          |                                         |

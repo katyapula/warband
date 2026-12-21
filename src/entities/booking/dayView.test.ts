@@ -28,24 +28,25 @@ const expired = row({ id: "expired", status: "PENDING", startsAt: new Date("2026
 const all = [walkIn, memberBooking, ownBooking, cancelled, expired];
 
 describe("shapeDayBookings", () => {
-  it("shows visitors blocking bookings only, with usernames like members (walk-ins as Booked), in time order", () => {
+  it("shows visitors blocking bookings only, with names and statuses like members, in time order", () => {
     const out = shapeDayBookings(all, null, now);
-    expect(out.map((b) => [b.id, b.label])).toEqual([
-      ["own", "me"],
-      ["member", "orkboy"],
-      ["walkin", "Заброньовано"],
+    expect(out.map((b) => [b.id, b.label, b.status])).toEqual([
+      ["own", "me", "PENDING"],
+      ["member", "orkboy", "APPROVED"],
+      ["walkin", "Bob", "APPROVED"],
     ]);
     expect(out.every((b) => !b.isOwn)).toBe(true);
-    expect(out.every((b) => b.status === null && b.note === null && b.walkInContact === null)).toBe(true);
+    expect(out.every((b) => b.note === null && b.walkInContact === null)).toBe(true);
   });
 
-  it("shows members usernames, walk-ins as Booked, and status and note on their own only", () => {
+  it("shows members names and statuses on every booking, the note on their own only", () => {
     const out = shapeDayBookings(all, { id: "me", isAdmin: false }, now);
     expect(out.map((b) => [b.id, b.label, b.isOwn, b.status, b.note])).toEqual([
       ["own", "me", true, "PENDING", "Kill Team"],
-      ["member", "orkboy", false, null, null],
-      ["walkin", "Заброньовано", false, null, null],
+      ["member", "orkboy", false, "APPROVED", null],
+      ["walkin", "Bob", false, "APPROVED", null],
     ]);
+    expect(out.every((b) => b.walkInContact === null)).toBe(true);
   });
 
   it("shows admins every booking with names, statuses and walk-in contact", () => {
