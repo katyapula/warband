@@ -65,9 +65,9 @@ _Last updated: 2026-12-20_
   (Перетин часу, counted in Needs attention). `npm run check` passes; the
   multi-table lock SQL was checked against the dev database (rolled back).
   Not yet checked signed in, as a member or an admin, in a browser.
-- **Visitors see bookers + «Всі бронювання»** (2026-12-20): on
-  `visitor-view-and-nav`, PR open. Visitors see usernames like members
-  (walk-ins stay «Заброньовано»), a sign-in hint on bookable days, `/` is
+- **Everyone sees bookings + «Всі бронювання»** (2026-12-20): on
+  `visitor-view-and-nav`, PR open. Everyone sees who booked (usernames,
+  walk-in names with «Гість») and the status; visitors only can't book. Sign-in hint on bookable days, `/` is
   `noindex`; the header's first link «Всі бронювання» goes to `/` for every
   role. Decisions in [`adr/0004-visitors-see-bookers.md`](./adr/0004-visitors-see-bookers.md).
   `npm run check` passes. Not yet checked in a browser.

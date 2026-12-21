@@ -197,7 +197,7 @@ export function DayTables({
                             {b.time}
                           </Typography.Text>
                           <span>{b.label}</span>
-                          {isAdmin && b.isWalkIn && <BrandTag tone="muted">Гість</BrandTag>}
+                          {b.isWalkIn && <BrandTag tone="muted">Гість</BrandTag>}
                           {b.isOwn && !isAdmin && <BrandTag tone="text">Ви</BrandTag>}
                           {b.status && <StatusTag status={b.status} />}
                           {b.overlap && (

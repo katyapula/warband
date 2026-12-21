@@ -64,9 +64,9 @@ export type DayBooking = {
 };
 
 /**
- * Visitors and members see blocking bookings only; admins see all. Visitors
- * and members see usernames (walk-ins stay "Booked"); admins also see walk-in
- * names and contacts.
+ * Visitors and members see blocking bookings only; admins see all. Everyone
+ * sees who booked (username or walk-in name) and the status; the note and
+ * admin comment go to the booker and admins, the walk-in contact to admins.
  */
 export function shapeDayBookings(
   rows: DayBookingRow[],
@@ -84,9 +84,7 @@ export function shapeDayBookings(
       const isOwn = viewer !== null && b.userId === viewer.id;
       const isWalkIn = b.userId === null;
       const seesDetails = isAdmin || isOwn;
-      let label = "Заброньовано";
-      if (isAdmin) label = (isWalkIn ? b.walkInName : b.username) ?? "Заброньовано";
-      else if (!isWalkIn && b.username) label = b.username;
+      const label = (isWalkIn ? b.walkInName : b.username) ?? "Заброньовано";
       return {
         id: b.id,
         tableId: b.tableId,
@@ -96,7 +94,7 @@ export function shapeDayBookings(
         isOwn,
         isWalkIn,
         memberId: isAdmin ? b.userId : null,
-        status: seesDetails ? displayStatus(b, now) : null,
+        status: displayStatus(b, now),
         note: seesDetails ? b.note : null,
         walkInContact: isAdmin ? b.walkInContact : null,
         adminComment: seesDetails ? b.adminComment : null,
