@@ -4,7 +4,7 @@ The hand-off note between sessions. Read it at the start of a session; update
 it at the end of one (or whenever a slice changes state). Keep it short:
 what's true *now* and what to do next. History lives in git.
 
-_Last updated: 2026-12-20_
+_Last updated: 2026-12-28_
 
 ## Now
 
@@ -65,15 +65,20 @@ _Last updated: 2026-12-20_
   (Перетин часу, counted in Needs attention). `npm run check` passes; the
   multi-table lock SQL was checked against the dev database (rolled back).
   Not yet checked signed in, as a member or an admin, in a browser.
-- **Everyone sees bookings + «Всі бронювання»** (2026-12-20): on
-  `visitor-view-and-nav`, PR open. Everyone sees who booked (usernames,
+- **Everyone sees bookings + «Всі бронювання»** (2026-12-20): merged to
+  `main` (#22, #23). Everyone sees who booked (usernames,
   walk-in names with «Гість») and the status; visitors only can't book. Sign-in hint on bookable days, `/` is
   `noindex`; the header's first link «Всі бронювання» goes to `/` for every
   role. Decisions in [`adr/0004-visitors-see-bookers.md`](./adr/0004-visitors-see-bookers.md).
   `npm run check` passes. Not yet checked in a browser.
-- **Branches:** slices 11 (#20) and 12 (#21), speed (#18) and Delete
-  replaces Cancel (#19) are merged into `main`. `visitor-view-and-nav` is
-  open.
+- **Booking window 62 days** (2026-12-28, was 30): on
+  `booking-window-62-days`, PR open. Decisions in
+  [`adr/0005-booking-window-62-days.md`](./adr/0005-booking-window-62-days.md).
+  Check that Vercel doesn't set `BOOKING_WINDOW_DAYS`: it would override
+  the new default. The same goes for each `.env.local`.
+- **Branches:** slices 11 (#20) and 12 (#21), speed (#18), Delete
+  replaces Cancel (#19) and everyone sees bookings (#22, #23) are merged
+  into `main`. `booking-window-62-days` is open.
 - **Releasing a schema change:** Vercel doesn't run migrations. Run
   `prisma migrate deploy` against the production database before (or
   right as) the code that needs it reaches `main`.
