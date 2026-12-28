@@ -112,7 +112,7 @@ squashed into one init migration just before `v1` merges into `main`
 | Key                    | Default | Meaning                              |
 | ---------------------- | ------- | ------------------------------------ |
 | `CLUB_TIMEZONE`        | `Europe/Kyiv` | IANA timezone of the club (Ukraine; UTC+2, UTC+3 in summer) |
-| `BOOKING_WINDOW_DAYS`  | 30      | Last bookable / activatable day = today + N |
+| `BOOKING_WINDOW_DAYS`  | 62      | Last bookable / activatable day = today + N |
 | `SLOT_STEP_MINUTES`    | 30      | Start/end granularity (time step)    |
 | `MIN_BOOKING_MINUTES`  | 60      | Minimum booking duration             |
 | `ADMIN_EMAILS`         | —       | Comma-separated emails that are always admins |

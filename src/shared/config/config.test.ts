@@ -5,7 +5,7 @@ describe("loadConfig", () => {
   it("uses defaults when nothing is set", () => {
     expect(loadConfig({})).toEqual({
       clubTimeZone: "Europe/Kyiv",
-      bookingWindowDays: 30,
+      bookingWindowDays: 62,
       slotStepMinutes: 30,
       minBookingMinutes: 60,
       adminEmails: [],

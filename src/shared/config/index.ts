@@ -17,8 +17,11 @@ const configSchema = z
     CLUB_TIMEZONE: z
       .string()
       .default("Europe/Kyiv")
-      .refine(isValidTimeZone, "CLUB_TIMEZONE must be an IANA time zone, e.g. Europe/Kyiv"),
-    BOOKING_WINDOW_DAYS: positiveInt(30),
+      .refine(
+        isValidTimeZone,
+        "CLUB_TIMEZONE must be an IANA time zone, e.g. Europe/Kyiv",
+      ),
+    BOOKING_WINDOW_DAYS: positiveInt(62),
     SLOT_STEP_MINUTES: positiveInt(30),
     MIN_BOOKING_MINUTES: positiveInt(60),
     ADMIN_EMAILS: z.string().default(""),

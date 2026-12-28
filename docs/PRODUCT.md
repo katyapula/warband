@@ -140,7 +140,7 @@ details.
   - Day is active.
   - Start and end lie within the day's current hours.
   - 30-minute steps, minimum 1 hour (configurable).
-  - Within the booking window (today → +1 month), for everyone.
+  - Within the booking window (today → +62 days, about two months), for everyone.
   - Table is active.
   - Members: no overlap with any blocking booking on the same table (first
     come, first served). Admins may overlap: the booking is saved and both
